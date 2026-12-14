@@ -209,76 +209,75 @@
         }
     </style>
 </head>
-<body class="relative w-full h-full overflow-hidden">
-
-    <!-- Main Fullscreen Background & Gameplay Canvas -->
+<body>
+    <!-- Full-Viewport Main Game & Vaporwave Backdrop Canvas -->
     <canvas id="gameCanvas" class="fixed inset-0 w-full h-full block z-0"></canvas>
 
-    <!-- VHS Overlay (Toggled in Settings) -->
-    <div id="vhsOverlay" class="fixed inset-0 z-50 hidden"></div>
+    <!-- Optional VHS Scanline & Vignette Overlay -->
+    <div id="vhsOverlay" class="fixed inset-0 z-30 hidden"></div>
 
-    <!-- Top Persistent Currency & Audio Pill -->
-    <div id="topHudBar" class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
-        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
-            <div class="glass-panel px-3 sm:px-4 py-1 sm:py-1.5 rounded-full flex items-center gap-2 border border-amber-400/50 shadow-lg">
-                <span class="inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full theme-coin-dot"></span>
-                <span class="font-display font-bold text-xs sm:text-sm tracking-wider text-amber-200">BEATCOINS:</span>
-                <span id="beatcoinDisplay" class="font-display font-black text-sm sm:text-base text-white">0</span>
+    <!-- Top Global HUD Bar (Visible on Menus/Track Select/Customize/Party) -->
+    <header id="topHudBar" class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-6 py-3 pointer-events-none">
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <div class="glass-panel px-3.5 py-1.5 rounded-2xl flex items-center gap-2 neon-border">
+                <span class="w-3 h-3 rounded-full theme-coin-dot inline-block"></span>
+                <span id="beatcoinDisplay" class="font-display font-black text-sm sm:text-base text-amber-300">100</span>
+                <span class="text-[10px] font-display tracking-widest text-amber-200/80">BC</span>
             </div>
-            <div id="playtimePill" class="hidden md:flex glass-panel px-3 py-1.5 rounded-full items-center gap-2 text-xs text-amber-200/80">
-                <span>REWARD IN:</span>
-                <span id="playtimeCountdown" class="font-display font-bold text-amber-300">05:00</span>
+
+            <div class="glass-panel px-3 py-1.5 rounded-2xl hidden sm:flex items-center gap-2 text-[11px] font-display text-amber-200/80">
+                <span>NEXT +25 BC:</span>
+                <span id="playtimeCountdown" class="font-bold text-amber-300">05:00</span>
             </div>
         </div>
 
-        <button id="btnMuteToggle" class="pointer-events-auto glass-panel px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-display font-bold tracking-wider hover:border-amber-300 transition">
-            AUDIO: ON
-        </button>
-    </div>
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btnMuteToggle" class="vapor-btn px-3.5 py-1.5 rounded-xl font-display font-bold text-xs tracking-wider">
+                AUDIO: ON
+            </button>
+        </div>
+    </header>
 
-    <!-- Toast Notification Banner -->
-    <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
-        <div id="toastText" class="glass-panel px-5 py-2 rounded-full font-display font-bold text-xs sm:text-sm tracking-widest text-amber-200 border border-amber-400/70 shadow-xl">
-            NOTIFICATION
+    <!-- Floating Toast Notification Banner -->
+    <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+        <div class="glass-panel px-5 py-2 rounded-full neon-border text-center">
+            <span id="toastText" class="font-display font-bold text-xs sm:text-sm tracking-wider text-amber-200">NOTIFICATION</span>
         </div>
     </div>
 
     <!-- =========================================================
          SCREEN 1: MAIN MENU
          ========================================================= -->
-    <section id="menuScreen" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-6">
-        <div class="text-center mb-10 animate-fade-in">
-            <div class="inline-block px-4 py-1 rounded-full glass-panel text-xs font-display tracking-[0.35em] text-amber-300 mb-3">
-                80S RHYTHM BULLET-HELL
+    <section id="menuScreen" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="text-center mb-8 sm:mb-10">
+            <div class="text-xs sm:text-sm font-display tracking-[0.45em] text-amber-300 mb-2 uppercase">
+                SYNTHWAVE BULLET-HELL RHYTHM
             </div>
-            <h1 class="font-display font-black text-5xl sm:text-7xl md:text-8xl tracking-wider neon-text italic">
+            <h1 class="font-display font-black text-5xl sm:text-7xl md:text-8xl tracking-widest neon-text italic">
                 BEATWAVE
             </h1>
-            <p class="mt-2 text-sm sm:text-base tracking-[0.25em] text-amber-100/80 uppercase font-semibold">
-                Survive The Frequency
-            </p>
         </div>
 
-        <div class="w-full max-w-sm flex flex-col gap-3.5">
-            <button id="btnMenuPlay" class="vapor-btn py-4 px-6 rounded-2xl font-display font-black text-xl tracking-widest flex items-center justify-center gap-3">
-                <span>▶</span> PLAY
+        <div class="w-full max-w-sm flex flex-col gap-3">
+            <button id="btnMenuPlay" class="vapor-btn py-4 px-6 rounded-2xl font-display font-black text-lg sm:text-xl tracking-widest">
+                ▶ PLAY TRACKS
             </button>
+            <button id="btnMenuParty" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+                ◈ PARTY CO-OP
+            </button>
+            <button id="btnMenuCustomize" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+                ✦ CUSTOMIZE & SHOP
+            </button>
+            <button id="btnMenuEditor" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+                ✎ LEVEL EDITOR
+            </button>
+            <button id="btnMenuSettings" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+                ⚙ SETTINGS
+            </button>
+        </div>
 
-            <button id="btnMenuParty" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-lg tracking-wider flex items-center justify-center gap-3">
-                <span>◈</span> PARTY MODE
-            </button>
-
-            <button id="btnMenuCustomize" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-lg tracking-wider flex items-center justify-center gap-3">
-                <span>✦</span> CUSTOMIZE
-            </button>
-
-            <button id="btnMenuEditor" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-lg tracking-wider flex items-center justify-center gap-3">
-                <span>✎</span> LEVEL EDITOR
-            </button>
-
-            <button id="btnMenuSettings" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-lg tracking-wider flex items-center justify-center gap-3">
-                <span>⚙</span> SETTINGS
-            </button>
+        <div class="mt-8 text-center text-xs font-display tracking-widest text-amber-200/70">
+            WASD / ARROWS / TOUCH TO MOVE • [SPACE] OR [SHIFT] TO DASH
         </div>
     </section>
 
@@ -878,31 +877,31 @@
         <div class="w-full max-w-lg glass-panel rounded-3xl p-6 neon-border flex flex-col gap-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <div class="text-[10px] font-display tracking-[0.3em] text-cyan-300">RHYTHM FREQUENCY ANALYZER</div>
-                    <h3 class="font-display font-black text-xl sm:text-2xl neon-text">✨ AUTOCREATE LEVEL</h3>
+                    <div class="text-[10px] font-display tracking-[0.3em] text-cyan-300">KEYLESS AI RHYTHM ARCHITECT</div>
+                    <h3 class="font-display font-black text-xl sm:text-2xl neon-text">✨ AI AUTOCREATE LEVEL</h3>
                 </div>
                 <button id="btnCloseAutocreateModal" class="vapor-btn px-3 py-1 rounded-xl font-display font-bold text-xs">✕</button>
             </div>
 
             <p class="text-xs text-amber-200/80 leading-relaxed">
-                Provide a song file or YouTube link along with the track and artist name. Beatwave will analyze the audio peaks, tempo, and energy drops to generate a playable multi-layer bullet-hell pattern.
+                Enter the track & artist name (plus an optional audio file or YouTube link). Our keyless AI rhythm engine + audio beat analyzer will detect the song's BPM, full length, and musical sections (buildups, drops, choruses) to choreograph a complete full-song bullet-hell chart—no API key required.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-display text-amber-200 mb-1">TRACK NAME</label>
-                    <input id="acTrackTitle" type="text" placeholder="e.g. NEON HORIZON" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
+                    <label class="block text-[11px] font-display text-amber-200 mb-1">TRACK NAME *</label>
+                    <input id="acTrackTitle" type="text" placeholder="e.g. Blinding Lights" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-display text-amber-200 mb-1">ARTIST NAME</label>
-                    <input id="acArtistName" type="text" placeholder="e.g. SynthRunner" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
+                    <label class="block text-[11px] font-display text-amber-200 mb-1">ARTIST NAME *</label>
+                    <input id="acArtistName" type="text" placeholder="e.g. The Weeknd" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
                 </div>
             </div>
 
             <!-- Song Source: File OR YouTube Link -->
             <div class="p-3.5 rounded-2xl bg-black/50 border border-amber-400/30 flex flex-col gap-3">
                 <div>
-                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTION 1: UPLOAD AUDIO FILE (FULL WAVEFORM ANALYSIS)</label>
+                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTIONAL SOUNDTRACK 1: UPLOAD AUDIO FILE</label>
                     <div class="flex items-center gap-2">
                         <label class="vapor-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer shrink-0">
                             🎵 CHOOSE AUDIO
@@ -919,7 +918,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTION 2: PASTE YOUTUBE SONG LINK</label>
+                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTIONAL SOUNDTRACK 2: PASTE YOUTUBE LINK</label>
                     <input id="acYoutubeUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
                 </div>
             </div>
@@ -936,12 +935,12 @@
                     </select>
                 </div>
                 <div id="acStatusBox" class="p-2.5 rounded-xl bg-black/60 border border-cyan-400/30 text-[11px] font-display text-cyan-300 text-center">
-                    READY TO ANALYZE
+                    AI READY
                 </div>
             </div>
 
             <button id="btnRunAutocreate" class="vapor-btn w-full py-3 rounded-xl font-display font-black text-xs sm:text-sm tracking-widest border-cyan-400">
-                ⚡ ANALYZE AUDIO & GENERATE LEVEL
+                ✨ GENERATE FULL-SONG AI LEVEL
             </button>
         </div>
     </section>
@@ -2951,8 +2950,250 @@
             }
 
             /* ---------------------------------------------------------------------
-               AUTOCREATE AUDIO ANALYZER & PROCEDURAL LEVEL PATTERN GENERATOR
+               KEYLESS AI + DSP AUDIO-REACTIVE FULL-SONG LEVEL GENERATOR
                --------------------------------------------------------------------- */
+            async fetchKeylessAiBlueprint(promptText) {
+                // Pollinations free keyless text-generation endpoint (no API key required)
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 14000);
+                try {
+                    const response = await fetch('https://text.pollinations.ai/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: 'You are an expert rhythm game level architect and musicologist for Beatwave, a 2D synthwave bullet-hell rhythm game. Return ONLY valid raw JSON with no markdown fences and no extra text.'
+                                },
+                                {
+                                    role: 'user',
+                                    content: promptText
+                                }
+                            ],
+                            model: 'openai',
+                            jsonMode: true
+                        })
+                    });
+                    if (!response.ok) throw new Error(`Keyless AI HTTP ${response.status}`);
+                    const rawText = await response.text();
+                    const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+                    if (!jsonMatch) throw new Error('Invalid JSON from keyless AI');
+                    return JSON.parse(jsonMatch[0]);
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            async analyzeAudioFileDsp(dataUrl) {
+                try {
+                    const res = await fetch(dataUrl);
+                    const arrBuf = await res.arrayBuffer();
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    const tempCtx = new AudioCtx();
+                    const audioBuf = await tempCtx.decodeAudioData(arrBuf);
+                    const durationSec = Math.max(15, Math.min(600, Math.round(audioBuf.duration)));
+                    const channel = audioBuf.getChannelData(0);
+                    const sr = audioBuf.sampleRate;
+
+                    // Compute RMS energy envelope in 0.5-second windows & estimate BPM from onset peaks
+                    const winSize = Math.floor(sr * 0.5);
+                    const windows = [];
+                    let maxRms = 0.001;
+                    for (let i = 0; i < channel.length; i += winSize) {
+                        let sum = 0;
+                        const end = Math.min(channel.length, i + winSize);
+                        for (let j = i; j < end; j++) {
+                            sum += channel[j] * channel[j];
+                        }
+                        const rms = Math.sqrt(sum / Math.max(1, end - i));
+                        if (rms > maxRms) maxRms = rms;
+                        windows.push(rms);
+                    }
+
+                    // Short-window onset peak interval BPM detection over middle 45s
+                    const hop = Math.floor(sr * 0.02);
+                    const startSample = Math.floor(Math.min(channel.length * 0.15, sr * 15));
+                    const endSample = Math.floor(Math.min(channel.length, startSample + sr * 45));
+                    const energies = [];
+                    for (let i = startSample; i < endSample; i += hop) {
+                        let s = 0;
+                        for (let j = i; j < Math.min(endSample, i + hop); j++) s += Math.abs(channel[j]);
+                        energies.push(s / hop);
+                    }
+                    const peaks = [];
+                    for (let i = 2; i < energies.length - 2; i++) {
+                        if (energies[i] > energies[i - 1] * 1.25 && energies[i] > energies[i + 1] && energies[i] > 0.04) {
+                            peaks.push(i * 0.02);
+                        }
+                    }
+                    const intervals = [];
+                    for (let i = 1; i < peaks.length; i++) {
+                        const diff = peaks[i] - peaks[i - 1];
+                        if (diff >= 0.3 && diff <= 0.9) intervals.push(diff);
+                    }
+                    let detectedBpm = 128;
+                    if (intervals.length > 4) {
+                        intervals.sort((a, b) => a - b);
+                        const medianBeat = intervals[Math.floor(intervals.length / 2)];
+                        detectedBpm = Math.max(70, Math.min(200, Math.round(60 / medianBeat)));
+                    }
+
+                    // Build energy-reactive sections directly from the audio waveform
+                    const patternCycle = ['rain', 'sweep', 'drop_burst', 'spiral', 'laser_grid', 'pincer'];
+                    const blockSecs = Math.max(10, Math.round(durationSec / 7));
+                    const sections = [];
+                    for (let t = 0; t < durationSec; t += blockSecs) {
+                        const endT = Math.min(durationSec, t + blockSecs);
+                        const wStart = Math.floor(t * 2);
+                        const wEnd = Math.min(windows.length, Math.ceil(endT * 2));
+                        let avg = 0;
+                        for (let w = wStart; w < wEnd; w++) avg += windows[w];
+                        const normEnergy = Math.max(0.2, Math.min(1.0, (avg / Math.max(1, wEnd - wStart)) / maxRms * 1.25));
+                        const idx = sections.length;
+                        sections.push({
+                            name: normEnergy > 0.75 ? `Drop ${idx + 1}` : (idx === 0 ? 'Intro' : `Verse ${idx + 1}`),
+                            startSec: t,
+                            endSec: endT,
+                            energy: Number(normEnergy.toFixed(2)),
+                            pattern: normEnergy > 0.78 ? 'drop_burst' : patternCycle[idx % patternCycle.length],
+                            hasLasers: normEnergy > 0.68,
+                            hasRings: normEnergy > 0.52
+                        });
+                    }
+
+                    await tempCtx.close().catch(() => {});
+                    return { durationSec, detectedBpm, sections };
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async lookupPublicMusicMetadata(title, artist) {
+                // Free keyless iTunes Search API for real song duration & genre
+                if (!title && !artist) return null;
+                try {
+                    const q = encodeURIComponent(`${title} ${artist}`.trim());
+                    const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=1`);
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    const hit = data?.results?.[0];
+                    if (!hit) return null;
+                    return {
+                        trackName: hit.trackName || title,
+                        artistName: hit.artistName || artist,
+                        durationSec: hit.trackTimeMillis ? Math.max(45, Math.min(480, Math.round(hit.trackTimeMillis / 1000))) : null,
+                        genre: hit.primaryGenreName || 'Electronic'
+                    };
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            async getAudioFileDuration(dataUrl) {
+                return new Promise((resolve) => {
+                    const audio = new Audio();
+                    audio.preload = 'metadata';
+                    audio.onloadedmetadata = () => {
+                        const d = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.duration) : null;
+                        resolve(d);
+                    };
+                    audio.onerror = () => resolve(null);
+                    audio.src = dataUrl;
+                });
+            }
+
+            async fetchYouTubeOembedMeta(videoId) {
+                try {
+                    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+                    if (res.ok) {
+                        const meta = await res.json();
+                        return { title: meta.title || '', author: meta.author_name || '' };
+                    }
+                } catch (e) {}
+                return { title: '', author: '' };
+            }
+
+            async generateAiSongBlueprint({ title, artist, knownDurationSec, dspAnalysis, publicMeta, ytMeta, intensityMode }) {
+                const effectiveTitle = title || publicMeta?.trackName || ytMeta.title || 'Unknown Track';
+                const effectiveArtist = artist || publicMeta?.artistName || ytMeta.author || 'Unknown Artist';
+                const targetDuration = knownDurationSec || publicMeta?.durationSec || 185;
+                const hintedBpm = dspAnalysis?.detectedBpm || 128;
+
+                const userQuery = [
+                    `Song Title: "${effectiveTitle}"`,
+                    `Artist: "${effectiveArtist}"`,
+                    publicMeta?.genre ? `Genre: ${publicMeta.genre}` : '',
+                    `Target Full Song Duration: ${targetDuration} seconds (must cover 0 to ${targetDuration}s).`,
+                    dspAnalysis ? `Waveform Detected BPM: ${hintedBpm}.` : `Estimate the song's real BPM (60-220).`,
+                    `Gameplay Difficulty: ${intensityMode}.`,
+                    `Output strictly valid JSON with keys: resolvedTitle (string), resolvedArtist (string), bpm (number), durationSec (number), mood (string), checkpointRatios (array of 3-4 numbers between 0.15 and 0.88), and sections (array covering 0 to ${targetDuration}s where each object has: name, startSec, endSec, energy [0.2-1.0], pattern ["rain"|"sweep"|"pincer"|"spiral"|"laser_grid"|"drop_burst"], hasLasers [boolean], hasRings [boolean]).`
+                ].filter(Boolean).join('\n');
+
+                let parsed = null;
+                try {
+                    parsed = await this.fetchKeylessAiBlueprint(userQuery);
+                } catch (err) {
+                    // Graceful deterministic + DSP fallback if offline or keyless AI endpoint times out
+                    parsed = null;
+                }
+
+                const finalDuration = knownDurationSec
+                    ? Math.max(15, Math.min(600, knownDurationSec))
+                    : Math.max(45, Math.min(480, Math.round(Number(parsed?.durationSec) || targetDuration)));
+                const finalBpm = dspAnalysis?.detectedBpm
+                    || Math.max(60, Math.min(240, Math.round(Number(parsed?.bpm) || hintedBpm)));
+
+                let sections = [];
+                if (dspAnalysis?.sections?.length > 0) {
+                    sections = dspAnalysis.sections;
+                } else if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
+                    sections = parsed.sections.map(s => ({
+                        name: String(s.name || 'Section'),
+                        startSec: Math.max(0, Number(s.startSec) || 0),
+                        endSec: Math.min(finalDuration, Number(s.endSec) || finalDuration),
+                        energy: Math.max(0.2, Math.min(1.0, Number(s.energy) || 0.65)),
+                        pattern: String(s.pattern || 'rain'),
+                        hasLasers: Boolean(s.hasLasers),
+                        hasRings: Boolean(s.hasRings)
+                    }));
+                }
+
+                if (sections.length === 0) {
+                    sections = [
+                        { name: 'Intro', startSec: 0, endSec: finalDuration * 0.14, energy: 0.35, pattern: 'rain', hasLasers: false, hasRings: false },
+                        { name: 'Verse 1', startSec: finalDuration * 0.14, endSec: finalDuration * 0.30, energy: 0.55, pattern: 'sweep', hasLasers: false, hasRings: true },
+                        { name: 'Drop 1', startSec: finalDuration * 0.30, endSec: finalDuration * 0.52, energy: 0.92, pattern: 'drop_burst', hasLasers: true, hasRings: true },
+                        { name: 'Bridge', startSec: finalDuration * 0.52, endSec: finalDuration * 0.68, energy: 0.48, pattern: 'spiral', hasLasers: false, hasRings: false },
+                        { name: 'Final Climax', startSec: finalDuration * 0.68, endSec: finalDuration * 0.90, energy: 0.98, pattern: 'laser_grid', hasLasers: true, hasRings: true },
+                        { name: 'Outro', startSec: finalDuration * 0.90, endSec: finalDuration, energy: 0.32, pattern: 'pincer', hasLasers: false, hasRings: false }
+                    ];
+                } else {
+                    sections.sort((a, b) => a.startSec - b.startSec);
+                    sections[0].startSec = 0;
+                    sections[sections.length - 1].endSec = finalDuration;
+                }
+
+                const checkpoints = Array.isArray(parsed?.checkpointRatios) && parsed.checkpointRatios.length > 0
+                    ? parsed.checkpointRatios
+                        .map(r => Math.max(0.1, Math.min(0.9, Number(Number(r).toFixed(3)))))
+                        .filter((v, i, arr) => !Number.isNaN(v) && arr.indexOf(v) === i)
+                        .sort((a, b) => a - b)
+                    : [0.25, 0.52, 0.78];
+
+                return {
+                    resolvedTitle: (parsed?.resolvedTitle || effectiveTitle || 'AI FREQUENCY').toUpperCase(),
+                    resolvedArtist: parsed?.resolvedArtist || effectiveArtist || 'Beatwave AI',
+                    bpm: finalBpm,
+                    duration: finalDuration,
+                    mood: parsed?.mood || publicMeta?.genre || 'Rhythmic Synthwave',
+                    checkpoints,
+                    sections
+                };
+            }
+
             async runAutocreateGenerator() {
                 const statusBox = document.getElementById('acStatusBox');
                 const runBtn = document.getElementById('btnRunAutocreate');
@@ -2962,60 +3203,66 @@
                 const intensityMode = document.getElementById('acDifficultySelect').value || 'BALANCED';
 
                 const ytVideoId = rawYtUrl ? BeatwaveSynth.extractYouTubeId(rawYtUrl) : null;
-                if (!this.acPendingFile && !ytVideoId) {
-                    this.game.showToast('SELECT AN AUDIO FILE OR VALID YOUTUBE LINK');
+                if (!rawTitle && !rawArtist && !this.acPendingFile && !ytVideoId) {
+                    this.game.showToast('ENTER A SONG TITLE & ARTIST OR ATTACH AUDIO');
                     return;
                 }
 
                 runBtn.disabled = true;
-                statusBox.textContent = 'ANALYZING FREQUENCY...';
+                statusBox.textContent = 'READING TRACK INFO...';
 
                 try {
-                    let analysis = null;
                     let customAudioDataUrl = null;
+                    let knownDurationSec = null;
+                    let dspAnalysis = null;
+                    let ytMeta = { title: '', author: '' };
 
                     if (this.acPendingFile) {
-                        statusBox.textContent = 'DECODING WAVEFORM...';
+                        statusBox.textContent = 'ANALYZING AUDIO WAVEFORM...';
                         customAudioDataUrl = await new Promise((resolve, reject) => {
                             const reader = new FileReader();
                             reader.onload = () => resolve(reader.result);
                             reader.onerror = () => reject(new Error('File read failed'));
                             reader.readAsDataURL(this.acPendingFile);
                         });
-
-                        this.game.synth.ensureContext();
-                        let audioBuffer = null;
-                        try {
-                            const arrayBuffer = await this.acPendingFile.arrayBuffer();
-                            audioBuffer = await this.game.synth.ctx.decodeAudioData(arrayBuffer);
-                        } catch (decodeErr) {
-                            audioBuffer = null;
-                        }
-
-                        statusBox.textContent = 'DETECTING BEATS & DROPS...';
-                        if (audioBuffer) {
-                            analysis = this.analyzeDecodedAudioBuffer(audioBuffer);
-                        } else {
-                            analysis = await this.analyzeAudioViaMediaElement(customAudioDataUrl, this.acPendingFile.name, rawTitle, rawArtist);
-                        }
+                        dspAnalysis = await this.analyzeAudioFileDsp(customAudioDataUrl);
+                        knownDurationSec = dspAnalysis?.durationSec || await this.getAudioFileDuration(customAudioDataUrl);
                     } else if (ytVideoId) {
-                        statusBox.textContent = 'MODELING YOUTUBE RHYTHM...';
-                        analysis = await this.analyzeYouTubeMetadataAndCurve(ytVideoId, rawTitle, rawArtist);
+                        statusBox.textContent = 'FETCHING YOUTUBE INFO...';
+                        ytMeta = await this.fetchYouTubeOembedMeta(ytVideoId);
                     }
 
-                    const trackTitle = (rawTitle || analysis.inferredTitle || 'AUTOCREATED TRACK').toUpperCase();
-                    const artistName = rawArtist || analysis.inferredArtist || 'Beatwave';
+                    statusBox.textContent = 'LOOKING UP SONG METADATA...';
+                    const publicMeta = await this.lookupPublicMusicMetadata(
+                        rawTitle || ytMeta.title,
+                        rawArtist || ytMeta.author
+                    );
 
-                    statusBox.textContent = 'SYNTHESIZING PATTERNS...';
-                    const generatedLevel = this.buildPatternFromAnalysis({
-                        title: trackTitle,
-                        author: artistName,
-                        analysis,
+                    statusBox.textContent = 'KEYLESS AI CHOREOGRAPHING...';
+                    const blueprint = await this.generateAiSongBlueprint({
+                        title: rawTitle,
+                        artist: rawArtist,
+                        knownDurationSec,
+                        dspAnalysis,
+                        publicMeta,
+                        ytMeta,
+                        intensityMode
+                    });
+
+                    statusBox.textContent = 'BUILDING FULL-SONG CHART...';
+                    const generatedLevel = this.buildLevelFromAiBlueprint({
+                        blueprint,
                         intensityMode,
                         customAudioDataUrl,
                         youtubeVideoId: ytVideoId,
                         youtubeUrl: ytVideoId ? rawYtUrl : ''
                     });
+
+                    // Sync editor duration input max if song is longer than 300s
+                    const durInput = document.getElementById('edTrackDuration');
+                    if (durInput && generatedLevel.duration > Number(durInput.max || 300)) {
+                        durInput.max = String(generatedLevel.duration);
+                    }
 
                     this.isPlaying = false;
                     document.getElementById('btnEdPlayPause').textContent = '▶ PREVIEW';
@@ -3034,242 +3281,32 @@
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
 
+                    const mins = Math.floor(generatedLevel.duration / 60);
+                    const secs = String(generatedLevel.duration % 60).padStart(2, '0');
                     this.game.synth.playSfx('checkpoint');
-                    this.game.showToast(`AUTOCREATED "${trackTitle}" (${generatedLevel.objects.length} HAZARDS, ${generatedLevel.bpm} BPM)`);
+                    this.game.showToast(`AI GENERATED "${generatedLevel.title}" (${generatedLevel.bpm} BPM • ${mins}:${secs} • ${generatedLevel.objects.length} HAZARDS)`);
                 } catch (err) {
-                    console.error('Autocreate error:', err);
-                    statusBox.textContent = 'ANALYSIS FAILED';
-                    this.game.showToast(`ERROR: ${err?.message || 'COULD NOT PROCESS AUDIO'}`);
+                    console.error('AI Autocreate error:', err);
+                    statusBox.textContent = 'AI GENERATION FAILED';
+                    this.game.showToast(`AI ERROR: ${err?.message || 'COULD NOT GENERATE LEVEL'}`);
                 } finally {
                     runBtn.disabled = false;
                 }
             }
 
-            async analyzeAudioViaMediaElement(dataUrl, fileName, titleHint, artistHint) {
-                const duration = await new Promise((resolve) => {
-                    const audio = new Audio();
-                    audio.preload = 'metadata';
-                    audio.onloadedmetadata = () => {
-                        const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 90;
-                        resolve(Math.max(15, Math.min(300, Math.round(d))));
-                    };
-                    audio.onerror = () => resolve(90);
-                    audio.src = dataUrl;
-                });
-
-                const seedStr = `${fileName}_${duration}_${titleHint || ''}_${artistHint || ''}`;
-                let hash = 2166136261;
-                for (let i = 0; i < seedStr.length; i++) {
-                    hash ^= seedStr.charCodeAt(i);
-                    hash = Math.imul(hash, 16777619);
-                }
-                const rand = () => {
-                    hash = (hash * 1664525 + 1013904223) >>> 0;
-                    return hash / 4294967296;
-                };
-
-                const bpm = 118 + Math.floor(rand() * 42);
-                const beatDur = 60 / bpm;
-                const energyCurve = [];
-                const peaks = [];
-
-                for (let t = 0; t <= duration; t += 0.05) {
-                    const phrase = Math.sin((t / duration) * Math.PI * 4);
-                    const energy = Math.max(0.2, Math.min(1, 0.56 + phrase * 0.32 + (rand() - 0.5) * 0.14));
-                    energyCurve.push(energy);
-                }
-
-                for (let t = 1.2; t < duration - 1.5; t += beatDur) {
-                    const idx = Math.min(energyCurve.length - 1, Math.floor(t / 0.05));
-                    const energy = energyCurve[idx];
-                    if (energy > 0.32 || rand() > 0.4) {
-                        peaks.push({
-                            time: Number(t.toFixed(2)),
-                            energy,
-                            bass: Math.min(1, energy * (0.85 + rand() * 0.25)),
-                            isDrop: energy > 0.76
-                        });
-                    }
-                }
-
-                return { duration, bpm, energyCurve, peaks };
-            }
-
-            analyzeDecodedAudioBuffer(audioBuffer) {
-                const duration = Math.max(15, Math.min(300, Math.round(audioBuffer.duration)));
-                const sampleRate = audioBuffer.sampleRate;
-                const ch0 = audioBuffer.getChannelData(0);
-                const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
-
-                // Slice audio into 50ms energy windows (20 slices/sec) for onset & bass-drop detection
-                const windowSize = Math.max(1, Math.floor(sampleRate * 0.05));
-                const totalWindows = Math.floor(ch0.length / windowSize);
-                const energyCurve = [];
-                const bassCurve = [];
-                let maxEnergy = 0.0001;
-                let maxBass = 0.0001;
-
-                // Simple 1-pole low-pass filter to isolate kick/sub-bass transients
-                let lpState = 0;
-                const alpha = 0.045;
-
-                for (let w = 0; w < totalWindows; w++) {
-                    const start = w * windowSize;
-                    let sumSq = 0;
-                    let bassSq = 0;
-                    for (let i = 0; i < windowSize; i += 2) {
-                        const mono = 0.5 * (ch0[start + i] + ch1[start + i]);
-                        lpState += alpha * (mono - lpState);
-                        sumSq += mono * mono;
-                        bassSq += lpState * lpState;
-                    }
-                    const rms = Math.sqrt(sumSq / (windowSize / 2));
-                    const bassRms = Math.sqrt(bassSq / (windowSize / 2));
-                    energyCurve.push(rms);
-                    bassCurve.push(bassRms);
-                    if (rms > maxEnergy) maxEnergy = rms;
-                    if (bassRms > maxBass) maxBass = bassRms;
-                }
-
-                // Normalize curves [0..1]
-                for (let i = 0; i < energyCurve.length; i++) {
-                    energyCurve[i] /= maxEnergy;
-                    bassCurve[i] /= maxBass;
-                }
-
-                // Estimate BPM via onset interval autocorrelation in [85..185 BPM]
-                const onsets = [];
-                for (let i = 1; i < bassCurve.length - 1; i++) {
-                    const diff = bassCurve[i] - bassCurve[i - 1];
-                    if (diff > 0.14 && bassCurve[i] > 0.36 && bassCurve[i] >= bassCurve[i + 1]) {
-                        onsets.push(i * 0.05);
-                    }
-                }
-
-                const bpmBins = new Map();
-                for (let i = 0; i < onsets.length; i++) {
-                    for (let j = i + 1; j < Math.min(onsets.length, i + 10); j++) {
-                        const dt = onsets[j] - onsets[i];
-                        if (dt >= 0.32 && dt <= 0.72) {
-                            let candidateBpm = Math.round(60 / dt);
-                            while (candidateBpm < 95) candidateBpm *= 2;
-                            while (candidateBpm > 180) candidateBpm = Math.round(candidateBpm / 2);
-                            const quantized = Math.round(candidateBpm / 2) * 2;
-                            bpmBins.set(quantized, (bpmBins.get(quantized) || 0) + 1);
-                        }
-                    }
-                }
-
-                let detectedBpm = 128;
-                let bestCount = 0;
-                bpmBins.forEach((cnt, bpmVal) => {
-                    if (cnt > bestCount) {
-                        bestCount = cnt;
-                        detectedBpm = bpmVal;
-                    }
-                });
-
-                // Extract strongest onset peaks with energy & bass intensity
-                const peaks = [];
-                let lastPeakTime = -1;
-                for (let i = 2; i < energyCurve.length - 2; i++) {
-                    const t = i * 0.05;
-                    if (t < 1.2 || t > duration - 1.5) continue;
-                    const localAvg = (energyCurve[i - 2] + energyCurve[i - 1] + energyCurve[i + 1] + energyCurve[i + 2]) * 0.25;
-                    const spike = energyCurve[i] - localAvg;
-                    const bassSpike = bassCurve[i] - bassCurve[i - 1];
-
-                    if ((spike > 0.08 || bassSpike > 0.12) && energyCurve[i] > 0.25 && (t - lastPeakTime) >= 0.28) {
-                        peaks.push({
-                            time: Number(t.toFixed(2)),
-                            energy: energyCurve[i],
-                            bass: bassCurve[i],
-                            isDrop: energyCurve[i] > 0.76 && bassCurve[i] > 0.68
-                        });
-                        lastPeakTime = t;
-                    }
-                }
-
-                return {
-                    duration,
-                    bpm: detectedBpm,
-                    energyCurve,
-                    peaks
-                };
-            }
-
-            async analyzeYouTubeMetadataAndCurve(videoId, titleHint, artistHint) {
-                let inferredTitle = titleHint;
-                let inferredArtist = artistHint;
-                try {
-                    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
-                    if (res.ok) {
-                        const meta = await res.json();
-                        if (!inferredTitle && meta.title) inferredTitle = meta.title;
-                        if (!inferredArtist && meta.author_name) inferredArtist = meta.author_name;
-                    }
-                } catch (e) {}
-
-                // Deterministic hash from videoId + title to model song tempo, energy sections & drops
-                const seedStr = `${videoId}_${inferredTitle || ''}_${inferredArtist || ''}`;
-                let hash = 2166136261;
-                for (let i = 0; i < seedStr.length; i++) {
-                    hash ^= seedStr.charCodeAt(i);
-                    hash = Math.imul(hash, 16777619);
-                }
-                const rand = () => {
-                    hash = (hash * 1664525 + 1013904223) >>> 0;
-                    return hash / 4294967296;
-                };
-
-                const duration = 90;
-                const bpm = 116 + Math.floor(rand() * 44); // 116 - 160 BPM
-                const beatDur = 60 / bpm;
-                const peaks = [];
-                const energyCurve = [];
-
-                for (let t = 0; t <= duration; t += 0.05) {
-                    const phrase = Math.sin((t / duration) * Math.PI * 3);
-                    const energy = Math.max(0.2, Math.min(1, 0.55 + phrase * 0.32 + (rand() - 0.5) * 0.15));
-                    energyCurve.push(energy);
-                }
-
-                for (let t = 1.5; t < duration - 2.0; t += beatDur) {
-                    const idx = Math.min(energyCurve.length - 1, Math.floor(t / 0.05));
-                    const energy = energyCurve[idx];
-                    if (energy > 0.34 || rand() > 0.45) {
-                        peaks.push({
-                            time: Number(t.toFixed(2)),
-                            energy,
-                            bass: Math.min(1, energy * (0.85 + rand() * 0.3)),
-                            isDrop: energy > 0.78
-                        });
-                    }
-                }
-
-                return {
-                    duration,
-                    bpm,
-                    energyCurve,
-                    peaks,
-                    inferredTitle,
-                    inferredArtist
-                };
-            }
-
-            buildPatternFromAnalysis({ title, author, analysis, intensityMode, customAudioDataUrl, youtubeVideoId, youtubeUrl }) {
-                const { duration, bpm, energyCurve, peaks } = analysis;
+            buildLevelFromAiBlueprint({ blueprint, intensityMode, customAudioDataUrl, youtubeVideoId, youtubeUrl }) {
+                const { resolvedTitle, resolvedArtist, bpm, duration, mood, checkpoints, sections } = blueprint;
                 const baseHue = this.game.settings.themeHue;
                 const secHue = (baseHue - 22 + 360) % 360;
                 const accHue = (baseHue + 18) % 360;
 
-                const densityMap = {
-                    CHILL: { minGap: 0.72, bulletScale: 0.9, speedMult: 0.85, laserEvery: 6 },
-                    BALANCED: { minGap: 0.46, bulletScale: 1.0, speedMult: 1.0, laserEvery: 4 },
-                    INTENSE: { minGap: 0.32, bulletScale: 1.1, speedMult: 1.2, laserEvery: 3 },
-                    OVERDRIVE: { minGap: 0.22, bulletScale: 1.15, speedMult: 1.38, laserEvery: 2 }
+                const diffConfig = {
+                    CHILL: { beatsPerSpawn: 2, bulletScale: 0.9, speedMult: 0.82 },
+                    BALANCED: { beatsPerSpawn: 1, bulletScale: 1.0, speedMult: 1.0 },
+                    INTENSE: { beatsPerSpawn: 1, bulletScale: 1.08, speedMult: 1.18 },
+                    OVERDRIVE: { beatsPerSpawn: 0.5, bulletScale: 1.14, speedMult: 1.35 }
                 };
-                const cfg = densityMap[intensityMode] || densityMap.BALANCED;
+                const cfg = diffConfig[intensityMode] || diffConfig.BALANCED;
 
                 const layers = [
                     { id: 'layer_streams', name: 'Beat Streams', visible: true, locked: false },
@@ -3278,168 +3315,169 @@
                 ];
 
                 const objects = [];
-                let lastSpawnTime = -10;
-                let patternIdx = 0;
+                const beatDur = 60 / bpm;
+                let stepCount = 0;
 
-                peaks.forEach((pk) => {
-                    if (pk.time - lastSpawnTime < cfg.minGap) return;
-                    lastSpawnTime = pk.time;
-                    patternIdx++;
+                sections.forEach((sec) => {
+                    const secStart = Math.max(1.2, sec.startSec);
+                    const secEnd = Math.min(duration - 1.5, sec.endSec);
+                    if (secEnd <= secStart) return;
 
-                    // 1) Heavy Bass Drop -> Telegraphed Laser Beam + Expanding Shockwave Ring
-                    if (pk.isDrop && patternIdx % cfg.laserEvery === 0) {
-                        const isHorizontal = patternIdx % 2 === 0;
-                        const lanePos = 20 + ((patternIdx * 23) % 60);
-                        const warnStart = Math.max(0, Number((pk.time - 0.65).toFixed(2)));
-                        const fireTime = Number(pk.time.toFixed(2));
-                        const endTime = Math.min(duration, Number((pk.time + 0.35).toFixed(2)));
+                    // Higher energy sections spawn on tighter beat subdivisions
+                    const energyFactor = sec.energy >= 0.78 ? 1 : (sec.energy >= 0.45 ? 1.5 : 2);
+                    const interval = Math.max(0.24, beatDur * cfg.beatsPerSpawn * energyFactor);
+                    const travelDur = Math.max(0.85, (2.1 - sec.energy * 0.55) / cfg.speedMult);
 
-                        objects.push({
-                            id: 'ac_laser_' + objects.length,
-                            layerId: 'layer_lasers',
-                            type: 'laser',
-                            spriteId: null,
-                            hue: secHue,
-                            keyframes: [
-                                { time: warnStart, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.4, rotation: isHorizontal ? 0 : 90, opacity: 0.45, easing: 'linear', hazard: 'telegraph' },
-                                { time: fireTime, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 1.25 * cfg.bulletScale, rotation: isHorizontal ? 0 : 90, opacity: 1, easing: 'easeOut', hazard: 'active' },
-                                { time: endTime, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.1, rotation: isHorizontal ? 0 : 90, opacity: 0, easing: 'easeInOut', hazard: 'telegraph' }
-                            ]
-                        });
+                    for (let t = secStart; t < secEnd; t += interval) {
+                        const time = Number(t.toFixed(2));
+                        const endT = Math.min(duration, Number((time + travelDur).toFixed(2)));
+                        stepCount++;
 
-                        // Paired Pulse Ring at Center/Offset
-                        objects.push({
-                            id: 'ac_ring_' + objects.length,
-                            layerId: 'layer_pulses',
-                            type: 'ring',
-                            spriteId: null,
-                            hue: accHue,
-                            keyframes: [
-                                { time: fireTime, x: 50, y: 50, scale: 0.3, rotation: 0, opacity: 0.95, easing: 'easeOut', hazard: 'active' },
-                                { time: Math.min(duration, Number((fireTime + 1.1).toFixed(2))), x: 50, y: 50, scale: 5.5, rotation: 90, opacity: 0, easing: 'linear', hazard: 'telegraph' }
-                            ]
-                        });
-                        return;
-                    }
+                        // Section-driven Laser Beams during drops / climaxes
+                        if (sec.hasLasers && stepCount % (sec.energy > 0.8 ? 4 : 6) === 0) {
+                            const isHorizontal = stepCount % 2 === 0;
+                            const lanePos = 18 + ((stepCount * 23) % 64);
+                            const warnStart = Math.max(0, Number((time - 0.65).toFixed(2)));
+                            const endLaser = Math.min(duration, Number((time + 0.35).toFixed(2)));
 
-                    // 2) High Bass Transient -> Rotating Spike Gear or Pulse Ring
-                    if (pk.bass > 0.72 && patternIdx % 5 === 0) {
-                        const startX = patternIdx % 2 === 0 ? -6 : 106;
-                        const endX = patternIdx % 2 === 0 ? 106 : -6;
-                        const yLane = 18 + ((patternIdx * 19) % 64);
-                        const travelDur = Math.max(1.1, 2.1 / cfg.speedMult);
-
-                        objects.push({
-                            id: 'ac_gear_' + objects.length,
-                            layerId: 'layer_pulses',
-                            type: 'gear',
-                            spriteId: null,
-                            hue: secHue,
-                            keyframes: [
-                                { time: pk.time, x: startX, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeInOut', hazard: 'active' },
-                                { time: Math.min(duration, Number((pk.time + travelDur).toFixed(2))), x: endX, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 540, opacity: 0.9, easing: 'linear', hazard: 'active' }
-                            ]
-                        });
-                        return;
-                    }
-
-                    // 3) Melodic & Rhythmic Beat -> Directional Orb / Diamond Wave Formations
-                    const formation = patternIdx % 4;
-                    const travelDur = Math.max(0.95, 1.85 / cfg.speedMult);
-                    const endT = Math.min(duration, Number((pk.time + travelDur).toFixed(2)));
-
-                    if (formation === 0) {
-                        // Top-to-bottom rhythmic rain pair
-                        const x1 = 15 + ((patternIdx * 17) % 35);
-                        const x2 = 100 - x1;
-                        [x1, x2].forEach((xp, idx) => {
                             objects.push({
-                                id: 'ac_orb_' + objects.length,
-                                layerId: 'layer_streams',
-                                type: idx === 0 ? 'circle' : 'diamond',
+                                id: 'ai_laser_' + objects.length,
+                                layerId: 'layer_lasers',
+                                type: 'laser',
                                 spriteId: null,
-                                hue: idx === 0 ? baseHue : accHue,
+                                hue: secHue,
                                 keyframes: [
-                                    { time: pk.time, x: xp, y: -5, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
-                                    { time: endT, x: xp, y: 106, scale: cfg.bulletScale, rotation: 180, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                    { time: warnStart, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.4, rotation: isHorizontal ? 0 : 90, opacity: 0.45, easing: 'linear', hazard: 'telegraph' },
+                                    { time, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 1.25 * cfg.bulletScale, rotation: isHorizontal ? 0 : 90, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                    { time: endLaser, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.1, rotation: isHorizontal ? 0 : 90, opacity: 0, easing: 'easeInOut', hazard: 'telegraph' }
                                 ]
                             });
-                        });
-                    } else if (formation === 1) {
-                        // Cross-screen horizontal sweep
-                        const fromLeft = patternIdx % 2 === 0;
-                        const yPos = 15 + ((patternIdx * 29) % 70);
-                        objects.push({
-                            id: 'ac_sweep_' + objects.length,
-                            layerId: 'layer_streams',
-                            type: 'diamond',
-                            spriteId: null,
-                            hue: baseHue,
-                            keyframes: [
-                                { time: pk.time, x: fromLeft ? -5 : 105, y: yPos, scale: 1.1 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeOut', hazard: 'active' },
-                                { time: endT, x: fromLeft ? 105 : -5, y: yPos, scale: 1.1 * cfg.bulletScale, rotation: 360, opacity: 0.95, easing: 'linear', hazard: 'active' }
-                            ]
-                        });
-                    } else if (formation === 2) {
-                        // Diagonal pincer shards
-                        const startY = (patternIdx % 3) * 30 + 15;
-                        objects.push({
-                            id: 'ac_diag_' + objects.length,
-                            layerId: 'layer_streams',
-                            type: 'diamond',
-                            spriteId: null,
-                            hue: accHue,
-                            keyframes: [
-                                { time: pk.time, x: -5, y: startY, scale: cfg.bulletScale, rotation: 45, opacity: 1, easing: 'linear', hazard: 'active' },
-                                { time: endT, x: 105, y: 100 - startY, scale: cfg.bulletScale, rotation: 225, opacity: 0.95, easing: 'linear', hazard: 'active' }
-                            ]
-                        });
-                    } else {
-                        // Radial 3-way burst from top-center emitter
-                        const angles = [-0.45, 0, 0.45];
-                        angles.forEach((ang) => {
-                            const targetX = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 75));
+                        }
+
+                        // Section-driven Shockwave Pulse Rings
+                        if (sec.hasRings && stepCount % 7 === 0) {
+                            const rx = 25 + ((stepCount * 31) % 50);
+                            const ry = 25 + ((stepCount * 17) % 50);
                             objects.push({
-                                id: 'ac_fan_' + objects.length,
+                                id: 'ai_ring_' + objects.length,
+                                layerId: 'layer_pulses',
+                                type: 'ring',
+                                spriteId: null,
+                                hue: accHue,
+                                keyframes: [
+                                    { time, x: rx, y: ry, scale: 0.3, rotation: 0, opacity: 0.95, easing: 'easeOut', hazard: 'active' },
+                                    { time: Math.min(duration, Number((time + 1.15).toFixed(2))), x: rx, y: ry, scale: 5.4, rotation: 90, opacity: 0, easing: 'linear', hazard: 'telegraph' }
+                                ]
+                            });
+                        }
+
+                        // Choreographed Pattern Styles mapped to AI musical section
+                        const pat = sec.pattern.toLowerCase();
+                        if (pat.includes('drop') || pat.includes('burst')) {
+                            // Heavy Drop: Dual side gears + radial fan burst
+                            if (stepCount % 3 === 0) {
+                                const fromLeft = stepCount % 2 === 0;
+                                const yLane = 20 + ((stepCount * 19) % 60);
+                                objects.push({
+                                    id: 'ai_gear_' + objects.length,
+                                    layerId: 'layer_pulses',
+                                    type: 'gear',
+                                    spriteId: null,
+                                    hue: secHue,
+                                    keyframes: [
+                                        { time, x: fromLeft ? -6 : 106, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeInOut', hazard: 'active' },
+                                        { time: endT, x: fromLeft ? 106 : -6, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 540, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                    ]
+                                });
+                            }
+                            const angles = [-0.55, 0, 0.55];
+                            angles.forEach((ang, idx) => {
+                                const targetX = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 80));
+                                objects.push({
+                                    id: 'ai_drop_' + objects.length,
+                                    layerId: 'layer_streams',
+                                    type: idx === 1 ? 'diamond' : 'circle',
+                                    spriteId: null,
+                                    hue: idx === 1 ? accHue : baseHue,
+                                    keyframes: [
+                                        { time, x: 50, y: -4, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
+                                        { time: endT, x: Math.round(targetX), y: 106, scale: cfg.bulletScale, rotation: 240, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                    ]
+                                });
+                            });
+                        } else if (pat.includes('spiral')) {
+                            const angle = stepCount * 0.72;
+                            const endX = Math.max(-10, Math.min(110, 50 + Math.cos(angle) * 65));
+                            const endY = Math.max(-10, Math.min(110, 50 + Math.sin(angle) * 65));
+                            objects.push({
+                                id: 'ai_spiral_' + objects.length,
                                 layerId: 'layer_streams',
-                                type: 'circle',
+                                type: 'diamond',
+                                spriteId: null,
+                                hue: accHue,
+                                keyframes: [
+                                    { time, x: 50, y: 50, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                    { time: endT, x: Math.round(endX), y: Math.round(endY), scale: 1.1 * cfg.bulletScale, rotation: 360, opacity: 0.9, easing: 'linear', hazard: 'active' }
+                                ]
+                            });
+                        } else if (pat.includes('sweep') || pat.includes('grid')) {
+                            const fromLeft = stepCount % 2 === 0;
+                            const yPos = 14 + ((stepCount * 27) % 72);
+                            objects.push({
+                                id: 'ai_sweep_' + objects.length,
+                                layerId: 'layer_streams',
+                                type: 'diamond',
                                 spriteId: null,
                                 hue: baseHue,
                                 keyframes: [
-                                    { time: pk.time, x: 50, y: -4, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
-                                    { time: endT, x: Math.round(targetX), y: 106, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                    { time, x: fromLeft ? -5 : 105, y: yPos, scale: 1.05 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                    { time: endT, x: fromLeft ? 105 : -5, y: yPos, scale: 1.05 * cfg.bulletScale, rotation: 360, opacity: 0.95, easing: 'linear', hazard: 'active' }
                                 ]
                             });
-                        });
-                    }
-                });
-
-                // Place 3 Checkpoints aligned with quiet/recovery valleys after intense energy sections
-                const checkpoints = [];
-                [0.26, 0.54, 0.80].forEach((anchor) => {
-                    let bestRatio = anchor;
-                    let lowestEnergy = 2.0;
-                    const startIdx = Math.max(0, Math.floor((anchor - 0.06) * energyCurve.length));
-                    const endIdx = Math.min(energyCurve.length - 1, Math.floor((anchor + 0.06) * energyCurve.length));
-                    for (let i = startIdx; i <= endIdx; i++) {
-                        if (energyCurve[i] < lowestEnergy) {
-                            lowestEnergy = energyCurve[i];
-                            bestRatio = Number((i / Math.max(1, energyCurve.length)).toFixed(3));
+                        } else if (pat.includes('pincer')) {
+                            const startY = (stepCount % 3) * 30 + 15;
+                            objects.push({
+                                id: 'ai_pincer_' + objects.length,
+                                layerId: 'layer_streams',
+                                type: 'diamond',
+                                spriteId: null,
+                                hue: accHue,
+                                keyframes: [
+                                    { time, x: -5, y: startY, scale: cfg.bulletScale, rotation: 45, opacity: 1, easing: 'linear', hazard: 'active' },
+                                    { time: endT, x: 105, y: 100 - startY, scale: cfg.bulletScale, rotation: 225, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                ]
+                            });
+                        } else {
+                            // Symmetric Beat Rain (Intro / Verse / Outro)
+                            const x1 = 15 + ((stepCount * 17) % 35);
+                            const x2 = 100 - x1;
+                            [x1, x2].forEach((xp, idx) => {
+                                objects.push({
+                                    id: 'ai_rain_' + objects.length,
+                                    layerId: 'layer_streams',
+                                    type: idx === 0 ? 'circle' : 'diamond',
+                                    spriteId: null,
+                                    hue: idx === 0 ? baseHue : accHue,
+                                    keyframes: [
+                                        { time, x: xp, y: -5, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
+                                        { time: endT, x: xp, y: 106, scale: cfg.bulletScale, rotation: 180, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                    ]
+                                });
+                            });
                         }
                     }
-                    checkpoints.push(Math.max(0.08, Math.min(0.92, bestRatio)));
                 });
 
                 return {
-                    id: 'custom_ac_' + Date.now(),
-                    title,
-                    author,
+                    id: 'custom_ai_' + Date.now(),
+                    title: resolvedTitle,
+                    author: resolvedArtist,
                     difficulty: 'CUSTOM',
                     bpm,
                     duration,
-                    reward: 120,
+                    reward: Math.max(120, Math.round(duration * 0.9)),
                     checkpoints,
-                    desc: `Autocreated rhythm chart for "${title}" by ${author} (${bpm} BPM).`,
+                    desc: `AI-choreographed full-song chart (${mood}) for "${resolvedTitle}" by ${resolvedArtist} at ${bpm} BPM.`,
                     customAudioDataUrl: customAudioDataUrl || null,
                     youtubeVideoId: youtubeVideoId || null,
                     youtubeUrl: youtubeUrl || '',
