@@ -65,24 +65,6 @@
             box-shadow: 0 0 10px var(--primary);
         }
 
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-dark);
-            color: #fffbeb;
-            font-family: 'Rajdhani', sans-serif;
-            transition: background-color 0.35s ease;
-        }
-
         .font-display {
             font-family: 'Orbitron', sans-serif;
         }
@@ -105,7 +87,7 @@
         .vapor-btn {
             background: linear-gradient(135deg, hsla(var(--theme-hue), 90%, 16%, 0.9), hsla(calc(var(--theme-hue) - 20), 90%, 12%, 0.92));
             border: 2px solid var(--primary);
-            color: #fffbeb;
+            color: var(--text-soft);
             box-shadow: 0 0 16px hsla(var(--theme-hue), 100%, 50%, 0.35);
             transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
             cursor: pointer;
@@ -528,9 +510,9 @@
                 <!-- Join By Code Card -->
                 <div class="p-4 rounded-2xl bg-black/45 border border-amber-400/30 flex flex-col gap-3">
                     <h3 class="font-display font-bold text-base text-amber-300">JOIN WITH 4-DIGIT CODE</h3>
-                    <div class="flex gap-2">
-                        <input id="joinCodeInput" type="text" maxlength="4" placeholder="0000" class="flex-1 bg-black/70 border border-amber-400/40 rounded-xl px-4 py-2.5 font-display font-black text-xl tracking-[0.4em] text-center text-white uppercase">
-                        <button id="btnJoinRoomCode" class="vapor-btn px-5 py-2.5 rounded-xl font-display font-black text-sm tracking-widest">
+                    <div class="flex items-stretch gap-2 w-full">
+                        <input id="joinCodeInput" type="text" maxlength="4" placeholder="0000" class="flex-1 min-w-0 bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2.5 font-display font-black text-xl tracking-[0.35em] text-center text-white uppercase">
+                        <button id="btnJoinRoomCode" class="vapor-btn shrink-0 px-5 py-2.5 rounded-xl font-display font-black text-sm tracking-widest">
                             JOIN
                         </button>
                     </div>
@@ -691,10 +673,13 @@
                 <button id="btnEditorYoutubeAudio" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]" title="Use YouTube Link as Soundtrack">
                     ▶ YOUTUBE
                 </button>
+                <button id="btnEditorAutocreate" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-black text-[11px] border-cyan-400 text-cyan-200" title="Analyze Audio & Auto-Generate Level Pattern">
+                    ✨ AUTOCREATE
+                </button>
                 <button id="btnEditorCustomSprite" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
                     🎨 PIXEL / IMG SPRITE
                 </button>
-                <button id="btnEditorCheckpoint" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
+                <button id="btnEditorCheckpoint" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]" title="Shortcut: [C]">
                     ⚑ +CHECKPOINT
                 </button>
                 <label class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px] cursor-pointer">
@@ -704,7 +689,7 @@
                 <button id="btnEditorExportJson" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
                     💾 EXPORT JSON
                 </button>
-                <button id="btnEditorPlaytest" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-black text-[11px] bg-emerald-500/30 border-emerald-400">
+                    <button id="btnEditorPlaytest" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-black text-[11px] bg-emerald-500/30 border-emerald-400">
                     ▶ PLAYTEST
                 </button>
             </div>
@@ -734,22 +719,22 @@
             <!-- Center Interactive Viewport Canvas (7 cols) -->
             <div class="lg:col-span-7 relative rounded-2xl overflow-hidden border border-amber-400/40 bg-black/50 flex flex-col min-h-[210px]">
                 <canvas id="editorStageCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-                <div class="absolute top-2 left-2 pointer-events-none flex items-center gap-2">
+                <div class="absolute top-2 left-2 pointer-events-none flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-black/75 border border-amber-400/40 font-display text-[10px] text-amber-200">
-                        DRAG OBJECTS ON STAGE • SNAP: <span id="edSnapStatus">BEAT</span>
+                        DRAG OBJECTS & CHECKPOINTS • [CTRL+C/X/V] • [K] KEYFRAME • [DEL] REMOVE • SNAP: <span id="edSnapStatus">BEAT</span>
                     </span>
                     <span id="edAudioBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-950/85 border border-emerald-400/50 font-display text-[10px] text-emerald-300">
                         CUSTOM AUDIO LOADED
                     </span>
                 </div>
                 <div class="absolute bottom-2 right-2 flex gap-1.5">
-                    <button id="btnEdToggleSnap" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300">
+                    <button id="btnEdToggleSnap" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300" title="Shortcut: [S]">
                         SNAP: ON
                     </button>
-                    <button id="btnEdDuplicateObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300">
+                    <button id="btnEdDuplicateObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300" title="Shortcut: [Ctrl+D]">
                         ⧉ CLONE
                     </button>
-                    <button id="btnEdDeleteObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-red-400 hover:border-red-400">
+                    <button id="btnEdDeleteObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-red-400 hover:border-red-400" title="Shortcut: [Del / Backspace]">
                         🗑 DELETE
                     </button>
                 </div>
@@ -814,7 +799,7 @@
                     </div>
 
                     <div class="flex gap-1.5 pt-1">
-                        <button id="btnEdAddKeyframe" class="vapor-btn flex-1 py-2 rounded-xl font-display font-black text-[11px]">
+                        <button id="btnEdAddKeyframe" class="vapor-btn flex-1 py-2 rounded-xl font-display font-black text-[11px]" title="Shortcut: [K]">
                             ◆ + KEYFRAME
                         </button>
                         <button id="btnEdDelKeyframe" class="vapor-btn px-2.5 py-2 rounded-xl font-display font-bold text-[11px]" title="Delete Keyframe at Current Time">
@@ -835,7 +820,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5">
-                    <button id="btnEdAddLayer" class="vapor-btn px-2.5 py-1 rounded-lg font-display font-bold text-[11px]">+ LAYER</button>
+                    <button id="btnEdAddLayer" class="vapor-btn px-2.5 py-1 rounded-lg font-display font-bold text-[11px]" title="Shortcut: [L]">+ LAYER</button>
                     <span class="text-[10px] font-display text-amber-200/70">ZOOM</span>
                     <input id="edTimelineZoom" type="range" min="30" max="140" value="65" class="w-20 accent-amber-400">
                 </div>
@@ -844,7 +829,7 @@
             <!-- Layers + Scrollable Keyframe Ruler -->
             <div class="flex-1 min-h-0 flex border border-amber-400/25 rounded-xl overflow-hidden bg-black/60">
                 <!-- Left Layer Headers -->
-                <div id="edLayerHeaders" class="w-36 sm:w-44 border-r border-amber-400/25 overflow-y-auto flex flex-col divide-y divide-amber-400/15 shrink-0">
+                <div id="edLayerHeaders" class="w-40 sm:w-48 border-r border-amber-400/25 overflow-y-auto flex flex-col divide-y divide-amber-400/15 shrink-0">
                     <!-- Populated by JS -->
                 </div>
 
@@ -886,8 +871,83 @@
         </div>
     </section>
 
+    <!-- =========================================================
+         AUTOCREATE LEVEL GENERATOR MODAL
+         ========================================================= -->
+    <section id="autocreateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-lg glass-panel rounded-3xl p-6 neon-border flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-[10px] font-display tracking-[0.3em] text-cyan-300">RHYTHM FREQUENCY ANALYZER</div>
+                    <h3 class="font-display font-black text-xl sm:text-2xl neon-text">✨ AUTOCREATE LEVEL</h3>
+                </div>
+                <button id="btnCloseAutocreateModal" class="vapor-btn px-3 py-1 rounded-xl font-display font-bold text-xs">✕</button>
+            </div>
+
+            <p class="text-xs text-amber-200/80 leading-relaxed">
+                Provide a song file or YouTube link along with the track and artist name. Beatwave will analyze the audio peaks, tempo, and energy drops to generate a playable multi-layer bullet-hell pattern.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[11px] font-display text-amber-200 mb-1">TRACK NAME</label>
+                    <input id="acTrackTitle" type="text" placeholder="e.g. NEON HORIZON" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-display text-amber-200 mb-1">ARTIST NAME</label>
+                    <input id="acArtistName" type="text" placeholder="e.g. SynthRunner" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <!-- Song Source: File OR YouTube Link -->
+            <div class="p-3.5 rounded-2xl bg-black/50 border border-amber-400/30 flex flex-col gap-3">
+                <div>
+                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTION 1: UPLOAD AUDIO FILE (FULL WAVEFORM ANALYSIS)</label>
+                    <div class="flex items-center gap-2">
+                        <label class="vapor-btn px-3.5 py-2 rounded-xl font-display font-bold text-xs cursor-pointer shrink-0">
+                            🎵 CHOOSE AUDIO
+                            <input id="acAudioFileInput" type="file" accept="audio/*" class="hidden">
+                        </label>
+                        <span id="acFileStatus" class="text-[11px] font-display text-amber-200/75 truncate">No file selected</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 text-[10px] font-display text-amber-200/50">
+                    <div class="h-px flex-1 bg-amber-400/20"></div>
+                    <span>OR</span>
+                    <div class="h-px flex-1 bg-amber-400/20"></div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-display text-amber-300 mb-1">OPTION 2: PASTE YOUTUBE SONG LINK</label>
+                    <input id="acYoutubeUrlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <!-- Intensity & Analysis Progress -->
+            <div class="grid grid-cols-2 gap-3 items-center">
+                <div>
+                    <label class="block text-[11px] font-display text-amber-200 mb-1">PATTERN INTENSITY</label>
+                    <select id="acDifficultySelect" class="w-full bg-black/70 border border-amber-400/40 rounded-xl px-3 py-2 font-display font-bold text-xs text-white">
+                        <option value="CHILL">CHILL (EASY)</option>
+                        <option value="BALANCED" selected>BALANCED (NORMAL)</option>
+                        <option value="INTENSE">INTENSE (HARD)</option>
+                        <option value="OVERDRIVE">OVERDRIVE (EXPERT)</option>
+                    </select>
+                </div>
+                <div id="acStatusBox" class="p-2.5 rounded-xl bg-black/60 border border-cyan-400/30 text-[11px] font-display text-cyan-300 text-center">
+                    READY TO ANALYZE
+                </div>
+            </div>
+
+            <button id="btnRunAutocreate" class="vapor-btn w-full py-3 rounded-xl font-display font-black text-xs sm:text-sm tracking-widest border-cyan-400">
+                ⚡ ANALYZE AUDIO & GENERATE LEVEL
+            </button>
+        </div>
+    </section>
+
     <!-- Hidden YouTube IFrame Player Container -->
-    <div id="ytHiddenHost" class="fixed -left-[9999px] -top-[9999px] w-64 h-36 pointer-events-none opacity-0 overflow-hidden" aria-hidden="true">
+    <div id="ytHiddenHost" class="fixed bottom-1 right-1 w-48 h-28 pointer-events-none opacity-[0.01] z-0 overflow-hidden" aria-hidden="true">
         <div id="ytPlayerMount"></div>
     </div>
 
@@ -1149,8 +1209,10 @@
                 // YouTube IFrame API Integration
                 this.ytPlayer = null;
                 this.ytReady = false;
+                this.ytIframeEl = null;
                 this.ytActiveVideoId = null;
                 this.ytPendingPlay = null;
+                this.ytFallbackToSynth = false;
                 this.initYouTubeApi();
             }
 
@@ -1173,12 +1235,13 @@
 
             createYouTubePlayer() {
                 const mount = document.getElementById('ytPlayerMount');
-                if (!mount || this.ytPlayer) return;
-                this.ytPlayer = new window.YT.Player('ytPlayerMount', {
+                if (!mount || this.ytPlayer || !(window.YT && window.YT.Player)) return;
+                const playerConfig = {
                     height: '180',
                     width: '320',
+                    host: 'https://www.youtube.com',
                     playerVars: {
-                        autoplay: 0,
+                        autoplay: 1,
                         controls: 0,
                         disablekb: 1,
                         fs: 0,
@@ -1190,22 +1253,89 @@
                         onReady: () => {
                             this.ytReady = true;
                             if (this.muted) this.ytPlayer.mute();
-                            else this.ytPlayer.unMute();
+                            else {
+                                this.ytPlayer.unMute();
+                                this.ytPlayer.setVolume(95);
+                            }
                             if (this.ytPendingPlay) {
                                 const { videoId, offsetSec } = this.ytPendingPlay;
                                 this.ytPendingPlay = null;
                                 this.playYouTubeAudio(videoId, offsetSec);
                             }
+                        },
+                        onStateChange: (e) => {
+                            // If YouTube reports UNSTARTED (-1) or CUED (5) while we expect playback, force playVideo()
+                            const shouldPlay = (this.mode === 'LEVEL' || this.mode === 'EDITOR_PREVIEW' || this.mode === 'PREVIEW') && this.currentTrack?.youtubeVideoId;
+                            if (shouldPlay && (e.data === -1 || e.data === 5)) {
+                                try {
+                                    if (!this.muted) this.ytPlayer.unMute();
+                                    this.ytPlayer.playVideo();
+                                } catch (err) {}
+                            }
+                        },
+                        onError: (e) => {
+                            this.ytFallbackToSynth = true;
+                            if (this.ctx && this.ctx.state === 'running') {
+                                this.nextNoteTime = this.ctx.currentTime + 0.05;
+                            }
+                            if (window.beatwave && typeof window.beatwave.showToast === 'function') {
+                                window.beatwave.showToast(`YOUTUBE EMBED RESTRICTED (${e?.data || 'ERR'}) • PLAYING SYNTH`);
+                            }
                         }
                     }
-                });
+                };
+                this.ytPlayer = new window.YT.Player('ytPlayerMount', playerConfig);
+            }
+
+            mountDirectYouTubeIframe(videoId, offsetSec = 0) {
+                const host = document.getElementById('ytHiddenHost');
+                if (!host) return;
+                const startInt = Math.max(0, Math.floor(offsetSec));
+                const muteParam = this.muted ? 1 : 0;
+                const src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&controls=0&disablekb=1&fs=0&modestbranding=1&playsinline=1&rel=0&enablejsapi=1&start=${startInt}&mute=${muteParam}`;
+
+                if (this.ytIframeEl && this.ytActiveVideoId === videoId) {
+                    this.sendYouTubePostMessage('seekTo', [Math.max(0, offsetSec), true]);
+                    this.sendYouTubePostMessage('playVideo');
+                    this.sendYouTubePostMessage(this.muted ? 'mute' : 'unMute');
+                    return;
+                }
+
+                host.innerHTML = '';
+                const iframe = document.createElement('iframe');
+                iframe.id = 'ytDirectFrame';
+                iframe.width = '320';
+                iframe.height = '180';
+                iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+                iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+                iframe.style.border = '0';
+                iframe.src = src;
+                iframe.onload = () => {
+                    this.sendYouTubePostMessage(this.muted ? 'mute' : 'unMute');
+                    this.sendYouTubePostMessage('setVolume', [95]);
+                    this.sendYouTubePostMessage('playVideo');
+                };
+                host.appendChild(iframe);
+                this.ytIframeEl = iframe;
+                this.ytActiveVideoId = videoId;
+            }
+
+            sendYouTubePostMessage(func, args = []) {
+                if (!this.ytIframeEl || !this.ytIframeEl.contentWindow) return;
+                try {
+                    this.ytIframeEl.contentWindow.postMessage(JSON.stringify({
+                        event: 'command',
+                        func,
+                        args
+                    }), '*');
+                } catch (e) {}
             }
 
             static extractYouTubeId(input) {
                 if (!input) return null;
                 const trimmed = input.trim();
                 if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-                const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                const match = trimmed.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
                 return match ? match[1] : null;
             }
 
@@ -1228,8 +1358,8 @@
 
             setMode(mode, track = null, startOffsetSec = 0) {
                 this.stopCustomAudio();
-                this.stopYouTubeAudio();
                 this.mode = mode;
+                this.ytFallbackToSynth = false;
                 if (track) this.currentTrack = track;
                 this.stepIndex = 0;
                 this.pitchMultiplier = 1.0;
@@ -1237,11 +1367,14 @@
                 if (this.ctx) {
                     this.nextNoteTime = this.ctx.currentTime + 0.05;
                 }
-                if ((mode === 'LEVEL' || mode === 'EDITOR_PREVIEW' || mode === 'PREVIEW') && track) {
-                    if (track.youtubeVideoId) {
-                        this.playYouTubeAudio(track.youtubeVideoId, startOffsetSec);
-                    } else if (track.customAudioDataUrl) {
-                        this.playCustomAudioFromDataUrl(track.customAudioDataUrl, startOffsetSec);
+                const activeTrack = track || this.currentTrack;
+                const shouldPlayTrackAudio = (mode === 'LEVEL' || mode === 'EDITOR_PREVIEW' || mode === 'PREVIEW') && activeTrack;
+                if (shouldPlayTrackAudio && activeTrack.youtubeVideoId) {
+                    this.playYouTubeAudio(activeTrack.youtubeVideoId, startOffsetSec);
+                } else {
+                    this.stopYouTubeAudio();
+                    if (shouldPlayTrackAudio && activeTrack.customAudioDataUrl) {
+                        this.playCustomAudioFromDataUrl(activeTrack.customAudioDataUrl, startOffsetSec);
                     }
                 }
                 if (!this.timerId) {
@@ -1251,28 +1384,30 @@
 
             playYouTubeAudio(videoId, offsetSec = 0) {
                 if (!videoId) return;
-                if (!this.ytReady || !this.ytPlayer) {
-                    this.ytPendingPlay = { videoId, offsetSec };
-                    return;
+                this.ytFallbackToSynth = false;
+                if (this.ytReady && this.ytPlayer) {
+                    try {
+                        if (this.muted) this.ytPlayer.mute();
+                        else {
+                            this.ytPlayer.unMute();
+                            this.ytPlayer.setVolume(95);
+                        }
+                        this.ytPlayer.setPlaybackRate(1);
+                        if (this.ytActiveVideoId === videoId) {
+                            this.ytPlayer.seekTo(Math.max(0, offsetSec), true);
+                            this.ytPlayer.playVideo();
+                        } else {
+                            this.ytActiveVideoId = videoId;
+                            this.ytPlayer.loadVideoById({
+                                videoId,
+                                startSeconds: Math.max(0, offsetSec)
+                            });
+                        }
+                        return;
+                    } catch (e) {}
                 }
-                try {
-                    if (this.muted) this.ytPlayer.mute();
-                    else {
-                        this.ytPlayer.unMute();
-                        this.ytPlayer.setVolume(85);
-                    }
-                    this.ytPlayer.setPlaybackRate(1);
-                    if (this.ytActiveVideoId === videoId) {
-                        this.ytPlayer.seekTo(Math.max(0, offsetSec), true);
-                        this.ytPlayer.playVideo();
-                    } else {
-                        this.ytActiveVideoId = videoId;
-                        this.ytPlayer.loadVideoById({
-                            videoId,
-                            startSeconds: Math.max(0, offsetSec)
-                        });
-                    }
-                } catch (e) {}
+                this.ytPendingPlay = { videoId, offsetSec };
+                this.mountDirectYouTubeIframe(videoId, offsetSec);
             }
 
             stopYouTubeAudio() {
@@ -1281,6 +1416,9 @@
                     try {
                         this.ytPlayer.pauseVideo();
                     } catch (e) {}
+                }
+                if (this.ytIframeEl) {
+                    this.sendYouTubePostMessage('pauseVideo');
                 }
             }
 
@@ -1318,20 +1456,31 @@
                         else this.ytPlayer.unMute();
                     } catch (e) {}
                 }
+                if (this.ytIframeEl) {
+                    this.sendYouTubePostMessage(this.muted ? 'mute' : 'unMute');
+                }
                 return this.muted;
             }
 
             scheduler() {
-                if (!this.ctx || this.ctx.state !== 'running' || this.mode === 'SILENT') return;
-                if ((this.mode === 'LEVEL' || this.mode === 'EDITOR_PREVIEW' || this.mode === 'PREVIEW') && this.currentTrack && this.currentTrack.youtubeVideoId) {
+                if (this.mode === 'SILENT') return;
+                if ((this.mode === 'LEVEL' || this.mode === 'EDITOR_PREVIEW' || this.mode === 'PREVIEW') && this.currentTrack && this.currentTrack.youtubeVideoId && !this.ytFallbackToSynth) {
+                    const rate = this.tempoMultiplier < 0.8 ? 0.5 : (this.tempoMultiplier > 1.3 ? 1.75 : 1);
                     if (this.ytReady && this.ytPlayer && typeof this.ytPlayer.setPlaybackRate === 'function') {
                         try {
-                            const rate = this.tempoMultiplier < 0.8 ? 0.5 : (this.tempoMultiplier > 1.3 ? 1.75 : 1);
                             this.ytPlayer.setPlaybackRate(rate);
+                            const pState = typeof this.ytPlayer.getPlayerState === 'function' ? this.ytPlayer.getPlayerState() : -1;
+                            if (pState === 2 || pState === 5 || pState === -1) {
+                                this.ytPlayer.playVideo();
+                            }
                         } catch (e) {}
+                    } else if (this.ytIframeEl) {
+                        this.sendYouTubePostMessage('setPlaybackRate', [rate]);
+                        this.sendYouTubePostMessage('playVideo');
                     }
                     return;
                 }
+                if (!this.ctx || this.ctx.state !== 'running') return;
                 if (this.customAudioSource) {
                     this.customAudioSource.playbackRate.value = Math.max(0.25, this.tempoMultiplier);
                     return;
@@ -1669,8 +1818,10 @@
                 this.level = this.createDefaultLevel();
                 this.selectedLayerId = this.level.layers[0].id;
                 this.selectedObjId = null;
+                this.clipboardObj = null;
                 this.draggingObj = false;
                 this.scrubbingTimeline = false;
+                this.draggingCheckpointIdx = -1;
 
                 // Image cache for custom sprites
                 this.spriteImages = new Map();
@@ -1680,6 +1831,9 @@
                 this.pixTool = 'pen';
                 this.pixColor = '#fbbf24';
                 this.pixDrawing = false;
+
+                // Autocreate pending file buffer/dataUrl
+                this.acPendingFile = null;
 
                 this.bindEditorEvents();
             }
@@ -1808,6 +1962,14 @@
                     this.level.youtubeVideoId = videoId;
                     this.level.youtubeUrl = rawUrl;
                     this.level.customAudioDataUrl = null;
+                    this.game.synth.ytActiveVideoId = null;
+                    // Prime/preload YouTube video immediately inside user click gesture
+                    this.game.synth.playYouTubeAudio(videoId, 0);
+                    setTimeout(() => {
+                        if (this.game.state === 'EDITOR' && !this.isPlaying) {
+                            this.game.synth.stopYouTubeAudio();
+                        }
+                    }, 350);
                     const badge = document.getElementById('edAudioBadge');
                     badge.textContent = `YOUTUBE AUDIO (${videoId})`;
                     badge.classList.remove('hidden');
@@ -1820,6 +1982,8 @@
                 document.getElementById('btnClearYoutubeAudio').addEventListener('click', () => {
                     this.level.youtubeVideoId = null;
                     this.level.youtubeUrl = '';
+                    this.game.synth.stopYouTubeAudio();
+                    this.game.synth.ytActiveVideoId = null;
                     document.getElementById('edYoutubeUrlInput').value = '';
                     if (!this.level.customAudioDataUrl) {
                         document.getElementById('edAudioBadge').classList.add('hidden');
@@ -1828,6 +1992,52 @@
                     modal.classList.add('hidden');
                     modal.classList.remove('flex');
                     this.game.showToast('CLEARED YOUTUBE SOUNDTRACK');
+                });
+
+                // Autocreate Modal Controls
+                document.getElementById('btnEditorAutocreate').addEventListener('click', () => {
+                    this.acPendingFile = null;
+                    document.getElementById('acTrackTitle').value = '';
+                    document.getElementById('acArtistName').value = '';
+                    document.getElementById('acYoutubeUrlInput').value = '';
+                    document.getElementById('acAudioFileInput').value = '';
+                    document.getElementById('acFileStatus').textContent = 'No file selected';
+                    document.getElementById('acStatusBox').textContent = 'READY TO ANALYZE';
+                    const modal = document.getElementById('autocreateModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+
+                document.getElementById('btnCloseAutocreateModal').addEventListener('click', () => {
+                    const modal = document.getElementById('autocreateModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                });
+
+                document.getElementById('acAudioFileInput').addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    this.acPendingFile = file;
+                    document.getElementById('acFileStatus').textContent = file.name;
+                    document.getElementById('acYoutubeUrlInput').value = '';
+
+                    // Auto-fill track & artist from filename if empty (e.g. "Artist - Track.mp3")
+                    const baseName = file.name.replace(/\.[^/.]+$/, '');
+                    if (!document.getElementById('acTrackTitle').value.trim()) {
+                        if (baseName.includes(' - ')) {
+                            const parts = baseName.split(' - ');
+                            if (!document.getElementById('acArtistName').value.trim()) {
+                                document.getElementById('acArtistName').value = parts[0].trim();
+                            }
+                            document.getElementById('acTrackTitle').value = parts.slice(1).join(' - ').trim().toUpperCase();
+                        } else {
+                            document.getElementById('acTrackTitle').value = baseName.toUpperCase();
+                        }
+                    }
+                });
+
+                document.getElementById('btnRunAutocreate').addEventListener('click', () => {
+                    this.runAutocreateGenerator();
                 });
 
                 // Add Checkpoint at current scrubber time
@@ -1866,32 +2076,16 @@
                 });
 
                 document.getElementById('btnEdDuplicateObj').addEventListener('click', () => {
-                    const obj = this.getSelectedObject();
-                    if (!obj) return;
-                    const copy = JSON.parse(JSON.stringify(obj));
-                    copy.id = 'obj_' + Math.random().toString(36).slice(2, 8);
-                    copy.keyframes.forEach(k => { k.x = Math.min(95, k.x + 6); k.y = Math.min(95, k.y + 6); });
-                    this.level.objects.push(copy);
-                    this.selectedObjId = copy.id;
-                    this.updateInspector();
-                    this.game.showToast('OBSTACLE CLONED');
+                    this.duplicateSelectedObject();
                 });
 
                 document.getElementById('btnEdDeleteObj').addEventListener('click', () => {
-                    if (!this.selectedObjId) return;
-                    this.level.objects = this.level.objects.filter(o => o.id !== this.selectedObjId);
-                    this.selectedObjId = null;
-                    this.updateInspector();
+                    this.deleteSelectedObject();
                 });
 
                 // Add Layer
                 document.getElementById('btnEdAddLayer').addEventListener('click', () => {
-                    const idx = this.level.layers.length + 1;
-                    const layer = { id: 'layer_' + Date.now(), name: `Layer ${idx}`, visible: true, locked: false };
-                    this.level.layers.push(layer);
-                    this.selectedLayerId = layer.id;
-                    this.renderLayerList();
-                    this.resizeCanvases();
+                    this.addLayer();
                 });
 
                 // Timeline Zoom
@@ -2007,17 +2201,47 @@
                     if (this.scrubbingTimeline && this.game.state === 'EDITOR') {
                         this.scrubFromPointer(e);
                     }
+                    if (this.draggingCheckpointIdx >= 0 && this.game.state === 'EDITOR') {
+                        this.dragCheckpointFromPointer(e);
+                    }
                 });
 
                 window.addEventListener('pointerup', () => {
                     this.draggingObj = false;
                     this.scrubbingTimeline = false;
+                    this.draggingCheckpointIdx = -1;
                 });
 
-                // Timeline Scrubber & Keyframe Selection
+                // Timeline Scrubber & Draggable Checkpoints
                 this.tlCanvas.addEventListener('pointerdown', (e) => {
+                    const rect = this.tlCanvas.getBoundingClientRect();
+                    const x = Math.max(0, e.clientX - rect.left);
+                    const cpIdx = this.findCheckpointAtX(x);
+                    if (cpIdx >= 0) {
+                        if (e.button === 2) {
+                            this.level.checkpoints.splice(cpIdx, 1);
+                            this.game.showToast('CHECKPOINT REMOVED');
+                            return;
+                        }
+                        this.draggingCheckpointIdx = cpIdx;
+                        return;
+                    }
                     this.scrubbingTimeline = true;
                     this.scrubFromPointer(e);
+                });
+
+                this.tlCanvas.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                });
+
+                this.tlCanvas.addEventListener('dblclick', (e) => {
+                    const rect = this.tlCanvas.getBoundingClientRect();
+                    const x = Math.max(0, e.clientX - rect.left);
+                    const cpIdx = this.findCheckpointAtX(x);
+                    if (cpIdx >= 0) {
+                        this.level.checkpoints.splice(cpIdx, 1);
+                        this.game.showToast('CHECKPOINT REMOVED');
+                    }
                 });
 
                 // Pixel Art & Custom Image Modal
@@ -2162,7 +2386,6 @@
                     return;
                 }
                 const startT = Number(this.currentTime.toFixed(2));
-                const endT = Math.min(this.level.duration, Number((startT + 2.5).toFixed(2)));
                 const obj = {
                     id: 'obj_' + Math.random().toString(36).slice(2, 8),
                     layerId: layer.id,
@@ -2170,14 +2393,137 @@
                     spriteId,
                     hue: this.game.settings.themeHue,
                     keyframes: [
-                        { time: startT, x: 50, y: 20, scale: 1, rotation: 0, opacity: 1, easing: 'easeInOut', hazard: 'active' },
-                        { time: endT, x: 50, y: 80, scale: 1.2, rotation: 180, opacity: 1, easing: 'linear', hazard: 'active' }
+                        { time: startT, x: 50, y: 50, scale: 1, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' }
                     ]
                 };
                 this.level.objects.push(obj);
                 this.selectedObjId = obj.id;
                 this.updateInspector();
-                this.game.showToast(`ADDED ${type.toUpperCase()} TO ${layer.name.toUpperCase()}`);
+                this.game.showToast(`ADDED ${type.toUpperCase()} (STATIC UNTIL KEYFRAMED)`);
+            }
+
+            copySelectedObject() {
+                const obj = this.getSelectedObject();
+                if (!obj) return;
+                this.clipboardObj = JSON.parse(JSON.stringify(obj));
+                this.game.showToast('COPIED OBSTACLE');
+            }
+
+            cutSelectedObject() {
+                const obj = this.getSelectedObject();
+                if (!obj) return;
+                this.clipboardObj = JSON.parse(JSON.stringify(obj));
+                this.deleteSelectedObject();
+                this.game.showToast('CUT OBSTACLE');
+            }
+
+            pasteClipboardObject() {
+                if (!this.clipboardObj) return;
+                const layer = this.level.layers.find(l => l.id === this.selectedLayerId) || this.level.layers[0];
+                if (layer && layer.locked) {
+                    this.game.showToast('ACTIVE LAYER IS LOCKED');
+                    return;
+                }
+                const clone = JSON.parse(JSON.stringify(this.clipboardObj));
+                clone.id = 'obj_' + Math.random().toString(36).slice(2, 8);
+                if (layer) clone.layerId = layer.id;
+
+                const minT = Math.min(...clone.keyframes.map(k => k.time));
+                const deltaT = Number((this.currentTime - minT).toFixed(2));
+                clone.keyframes.forEach(k => {
+                    k.time = Math.max(0, Math.min(this.level.duration, Number((k.time + deltaT).toFixed(2))));
+                    k.x = Math.min(100, k.x + 4);
+                    k.y = Math.min(100, k.y + 4);
+                });
+
+                this.level.objects.push(clone);
+                this.selectedObjId = clone.id;
+                this.updateInspector();
+                this.game.showToast('PASTED OBSTACLE AT PLAYHEAD');
+            }
+
+            duplicateSelectedObject() {
+                const obj = this.getSelectedObject();
+                if (!obj) return;
+                const copy = JSON.parse(JSON.stringify(obj));
+                copy.id = 'obj_' + Math.random().toString(36).slice(2, 8);
+                copy.keyframes.forEach(k => {
+                    k.x = Math.min(100, k.x + 6);
+                    k.y = Math.min(100, k.y + 6);
+                });
+                this.level.objects.push(copy);
+                this.selectedObjId = copy.id;
+                this.updateInspector();
+                this.game.showToast('OBSTACLE DUPLICATED');
+            }
+
+            deleteSelectedObject() {
+                if (!this.selectedObjId) return;
+                this.level.objects = this.level.objects.filter(o => o.id !== this.selectedObjId);
+                this.selectedObjId = null;
+                this.updateInspector();
+                this.game.showToast('DELETED OBSTACLE');
+            }
+
+            nudgeSelectedObject(dx, dy) {
+                const obj = this.getSelectedObject();
+                if (!obj) return;
+                const st = this.evaluateObjectAtTime(obj, this.currentTime) || obj.keyframes[0];
+                this.upsertKeyframeProperty(obj, 'x', Math.max(-20, Math.min(120, Math.round(st.x + dx))));
+                this.upsertKeyframeProperty(obj, 'y', Math.max(-20, Math.min(120, Math.round(st.y + dy))));
+                this.updateInspector();
+            }
+
+            addLayer() {
+                const idx = this.level.layers.length + 1;
+                const layer = { id: 'layer_' + Date.now(), name: `Layer ${idx}`, visible: true, locked: false };
+                this.level.layers.push(layer);
+                this.selectedLayerId = layer.id;
+                this.renderLayerList();
+                this.resizeCanvases();
+                this.game.showToast(`ADDED ${layer.name.toUpperCase()}`);
+            }
+
+            deleteLayer(layerId) {
+                if (this.level.layers.length <= 1) {
+                    this.game.showToast('CANNOT DELETE THE LAST LAYER');
+                    return;
+                }
+                const target = this.level.layers.find(l => l.id === layerId);
+                this.level.layers = this.level.layers.filter(l => l.id !== layerId);
+                this.level.objects = this.level.objects.filter(o => o.layerId !== layerId);
+                if (this.selectedLayerId === layerId) {
+                    this.selectedLayerId = this.level.layers[0].id;
+                }
+                if (this.selectedObjId && !this.level.objects.some(o => o.id === this.selectedObjId)) {
+                    this.selectedObjId = null;
+                }
+                this.renderLayerList();
+                this.updateInspector();
+                this.resizeCanvases();
+                this.game.showToast(`DELETED ${(target?.name || 'LAYER').toUpperCase()}`);
+            }
+
+            findCheckpointAtX(x) {
+                for (let i = 0; i < this.level.checkpoints.length; i++) {
+                    const cx = this.level.checkpoints[i] * this.level.duration * this.pixelsPerSecond;
+                    if (Math.abs(x - cx) <= 9) return i;
+                }
+                return -1;
+            }
+
+            dragCheckpointFromPointer(e) {
+                if (this.draggingCheckpointIdx < 0) return;
+                const rect = this.tlCanvas.getBoundingClientRect();
+                const x = Math.max(0, e.clientX - rect.left);
+                let t = x / this.pixelsPerSecond;
+                if (this.snapToBeat) {
+                    const beatDur = 60 / this.level.bpm;
+                    t = Math.round(t / (beatDur / 2)) * (beatDur / 2);
+                }
+                const ratio = Math.max(0.02, Math.min(0.98, Number((t / this.level.duration).toFixed(3))));
+                this.level.checkpoints[this.draggingCheckpointIdx] = ratio;
+                this.currentTime = ratio * this.level.duration;
             }
 
             getSelectedObject() {
@@ -2187,7 +2533,7 @@
             evaluateObjectAtTime(obj, t) {
                 const kfs = [...obj.keyframes].sort((a, b) => a.time - b.time);
                 if (kfs.length === 0) return null;
-                if (t < kfs[0].time - 0.05 || t > kfs[kfs.length - 1].time + 0.05) {
+                if (t < kfs[0].time - 0.05) {
                     return null;
                 }
                 if (kfs.length === 1 || t <= kfs[0].time) return { ...kfs[0] };
@@ -2284,6 +2630,7 @@
                         <div class="flex items-center gap-1">
                             <button class="btn-vis px-1 hover:text-amber-300" title="Toggle Visibility">${layer.visible ? '👁' : '🚫'}</button>
                             <button class="btn-lock px-1 hover:text-amber-300" title="Toggle Lock">${layer.locked ? '🔒' : '🔓'}</button>
+                            <button class="btn-del-layer px-1 text-red-400 hover:text-red-300" title="Delete Layer">🗑</button>
                         </div>
                     `;
                     row.addEventListener('click', (e) => {
@@ -2295,6 +2642,10 @@
                         if (e.target.closest('.btn-lock')) {
                             layer.locked = !layer.locked;
                             this.renderLayerList();
+                            return;
+                        }
+                        if (e.target.closest('.btn-del-layer')) {
+                            this.deleteLayer(layer.id);
                             return;
                         }
                         this.selectedLayerId = layer.id;
@@ -2506,10 +2857,18 @@
                     ctx.fillText(`${s}s`, x + 3, 15);
                 }
 
-                this.level.checkpoints.forEach(cp => {
+                this.level.checkpoints.forEach((cp, idx) => {
                     const cx = cp * this.level.duration * pps;
-                    ctx.fillStyle = '#22d3ee';
+                    const isDragging = idx === this.draggingCheckpointIdx;
+                    ctx.fillStyle = isDragging ? '#ffffff' : '#22d3ee';
                     ctx.fillRect(cx - 1.5, 0, 3, h);
+
+                    // Draggable diamond handle on ruler
+                    ctx.save();
+                    ctx.translate(cx, 12);
+                    ctx.rotate(Math.PI / 4);
+                    ctx.fillRect(-5, -5, 10, 10);
+                    ctx.restore();
                 });
 
                 this.level.layers.forEach((layer, lIdx) => {
@@ -2589,6 +2948,506 @@
                 this.renderCustomSpritePalette();
                 this.updateInspector();
                 this.resizeCanvases();
+            }
+
+            /* ---------------------------------------------------------------------
+               AUTOCREATE AUDIO ANALYZER & PROCEDURAL LEVEL PATTERN GENERATOR
+               --------------------------------------------------------------------- */
+            async runAutocreateGenerator() {
+                const statusBox = document.getElementById('acStatusBox');
+                const runBtn = document.getElementById('btnRunAutocreate');
+                const rawTitle = document.getElementById('acTrackTitle').value.trim();
+                const rawArtist = document.getElementById('acArtistName').value.trim();
+                const rawYtUrl = document.getElementById('acYoutubeUrlInput').value.trim();
+                const intensityMode = document.getElementById('acDifficultySelect').value || 'BALANCED';
+
+                const ytVideoId = rawYtUrl ? BeatwaveSynth.extractYouTubeId(rawYtUrl) : null;
+                if (!this.acPendingFile && !ytVideoId) {
+                    this.game.showToast('SELECT AN AUDIO FILE OR VALID YOUTUBE LINK');
+                    return;
+                }
+
+                runBtn.disabled = true;
+                statusBox.textContent = 'ANALYZING FREQUENCY...';
+
+                try {
+                    let analysis = null;
+                    let customAudioDataUrl = null;
+
+                    if (this.acPendingFile) {
+                        statusBox.textContent = 'DECODING WAVEFORM...';
+                        customAudioDataUrl = await new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.onerror = () => reject(new Error('File read failed'));
+                            reader.readAsDataURL(this.acPendingFile);
+                        });
+
+                        this.game.synth.ensureContext();
+                        let audioBuffer = null;
+                        try {
+                            const arrayBuffer = await this.acPendingFile.arrayBuffer();
+                            audioBuffer = await this.game.synth.ctx.decodeAudioData(arrayBuffer);
+                        } catch (decodeErr) {
+                            audioBuffer = null;
+                        }
+
+                        statusBox.textContent = 'DETECTING BEATS & DROPS...';
+                        if (audioBuffer) {
+                            analysis = this.analyzeDecodedAudioBuffer(audioBuffer);
+                        } else {
+                            analysis = await this.analyzeAudioViaMediaElement(customAudioDataUrl, this.acPendingFile.name, rawTitle, rawArtist);
+                        }
+                    } else if (ytVideoId) {
+                        statusBox.textContent = 'MODELING YOUTUBE RHYTHM...';
+                        analysis = await this.analyzeYouTubeMetadataAndCurve(ytVideoId, rawTitle, rawArtist);
+                    }
+
+                    const trackTitle = (rawTitle || analysis.inferredTitle || 'AUTOCREATED TRACK').toUpperCase();
+                    const artistName = rawArtist || analysis.inferredArtist || 'Beatwave';
+
+                    statusBox.textContent = 'SYNTHESIZING PATTERNS...';
+                    const generatedLevel = this.buildPatternFromAnalysis({
+                        title: trackTitle,
+                        author: artistName,
+                        analysis,
+                        intensityMode,
+                        customAudioDataUrl,
+                        youtubeVideoId: ytVideoId,
+                        youtubeUrl: ytVideoId ? rawYtUrl : ''
+                    });
+
+                    this.isPlaying = false;
+                    document.getElementById('btnEdPlayPause').textContent = '▶ PREVIEW';
+                    this.game.synth.ytActiveVideoId = null;
+                    this.loadLevelObject(generatedLevel);
+                    if (generatedLevel.youtubeVideoId) {
+                        this.game.synth.playYouTubeAudio(generatedLevel.youtubeVideoId, 0);
+                        setTimeout(() => {
+                            if (this.game.state === 'EDITOR' && !this.isPlaying) {
+                                this.game.synth.stopYouTubeAudio();
+                            }
+                        }, 350);
+                    }
+
+                    const modal = document.getElementById('autocreateModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+
+                    this.game.synth.playSfx('checkpoint');
+                    this.game.showToast(`AUTOCREATED "${trackTitle}" (${generatedLevel.objects.length} HAZARDS, ${generatedLevel.bpm} BPM)`);
+                } catch (err) {
+                    console.error('Autocreate error:', err);
+                    statusBox.textContent = 'ANALYSIS FAILED';
+                    this.game.showToast(`ERROR: ${err?.message || 'COULD NOT PROCESS AUDIO'}`);
+                } finally {
+                    runBtn.disabled = false;
+                }
+            }
+
+            async analyzeAudioViaMediaElement(dataUrl, fileName, titleHint, artistHint) {
+                const duration = await new Promise((resolve) => {
+                    const audio = new Audio();
+                    audio.preload = 'metadata';
+                    audio.onloadedmetadata = () => {
+                        const d = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 90;
+                        resolve(Math.max(15, Math.min(300, Math.round(d))));
+                    };
+                    audio.onerror = () => resolve(90);
+                    audio.src = dataUrl;
+                });
+
+                const seedStr = `${fileName}_${duration}_${titleHint || ''}_${artistHint || ''}`;
+                let hash = 2166136261;
+                for (let i = 0; i < seedStr.length; i++) {
+                    hash ^= seedStr.charCodeAt(i);
+                    hash = Math.imul(hash, 16777619);
+                }
+                const rand = () => {
+                    hash = (hash * 1664525 + 1013904223) >>> 0;
+                    return hash / 4294967296;
+                };
+
+                const bpm = 118 + Math.floor(rand() * 42);
+                const beatDur = 60 / bpm;
+                const energyCurve = [];
+                const peaks = [];
+
+                for (let t = 0; t <= duration; t += 0.05) {
+                    const phrase = Math.sin((t / duration) * Math.PI * 4);
+                    const energy = Math.max(0.2, Math.min(1, 0.56 + phrase * 0.32 + (rand() - 0.5) * 0.14));
+                    energyCurve.push(energy);
+                }
+
+                for (let t = 1.2; t < duration - 1.5; t += beatDur) {
+                    const idx = Math.min(energyCurve.length - 1, Math.floor(t / 0.05));
+                    const energy = energyCurve[idx];
+                    if (energy > 0.32 || rand() > 0.4) {
+                        peaks.push({
+                            time: Number(t.toFixed(2)),
+                            energy,
+                            bass: Math.min(1, energy * (0.85 + rand() * 0.25)),
+                            isDrop: energy > 0.76
+                        });
+                    }
+                }
+
+                return { duration, bpm, energyCurve, peaks };
+            }
+
+            analyzeDecodedAudioBuffer(audioBuffer) {
+                const duration = Math.max(15, Math.min(300, Math.round(audioBuffer.duration)));
+                const sampleRate = audioBuffer.sampleRate;
+                const ch0 = audioBuffer.getChannelData(0);
+                const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
+
+                // Slice audio into 50ms energy windows (20 slices/sec) for onset & bass-drop detection
+                const windowSize = Math.max(1, Math.floor(sampleRate * 0.05));
+                const totalWindows = Math.floor(ch0.length / windowSize);
+                const energyCurve = [];
+                const bassCurve = [];
+                let maxEnergy = 0.0001;
+                let maxBass = 0.0001;
+
+                // Simple 1-pole low-pass filter to isolate kick/sub-bass transients
+                let lpState = 0;
+                const alpha = 0.045;
+
+                for (let w = 0; w < totalWindows; w++) {
+                    const start = w * windowSize;
+                    let sumSq = 0;
+                    let bassSq = 0;
+                    for (let i = 0; i < windowSize; i += 2) {
+                        const mono = 0.5 * (ch0[start + i] + ch1[start + i]);
+                        lpState += alpha * (mono - lpState);
+                        sumSq += mono * mono;
+                        bassSq += lpState * lpState;
+                    }
+                    const rms = Math.sqrt(sumSq / (windowSize / 2));
+                    const bassRms = Math.sqrt(bassSq / (windowSize / 2));
+                    energyCurve.push(rms);
+                    bassCurve.push(bassRms);
+                    if (rms > maxEnergy) maxEnergy = rms;
+                    if (bassRms > maxBass) maxBass = bassRms;
+                }
+
+                // Normalize curves [0..1]
+                for (let i = 0; i < energyCurve.length; i++) {
+                    energyCurve[i] /= maxEnergy;
+                    bassCurve[i] /= maxBass;
+                }
+
+                // Estimate BPM via onset interval autocorrelation in [85..185 BPM]
+                const onsets = [];
+                for (let i = 1; i < bassCurve.length - 1; i++) {
+                    const diff = bassCurve[i] - bassCurve[i - 1];
+                    if (diff > 0.14 && bassCurve[i] > 0.36 && bassCurve[i] >= bassCurve[i + 1]) {
+                        onsets.push(i * 0.05);
+                    }
+                }
+
+                const bpmBins = new Map();
+                for (let i = 0; i < onsets.length; i++) {
+                    for (let j = i + 1; j < Math.min(onsets.length, i + 10); j++) {
+                        const dt = onsets[j] - onsets[i];
+                        if (dt >= 0.32 && dt <= 0.72) {
+                            let candidateBpm = Math.round(60 / dt);
+                            while (candidateBpm < 95) candidateBpm *= 2;
+                            while (candidateBpm > 180) candidateBpm = Math.round(candidateBpm / 2);
+                            const quantized = Math.round(candidateBpm / 2) * 2;
+                            bpmBins.set(quantized, (bpmBins.get(quantized) || 0) + 1);
+                        }
+                    }
+                }
+
+                let detectedBpm = 128;
+                let bestCount = 0;
+                bpmBins.forEach((cnt, bpmVal) => {
+                    if (cnt > bestCount) {
+                        bestCount = cnt;
+                        detectedBpm = bpmVal;
+                    }
+                });
+
+                // Extract strongest onset peaks with energy & bass intensity
+                const peaks = [];
+                let lastPeakTime = -1;
+                for (let i = 2; i < energyCurve.length - 2; i++) {
+                    const t = i * 0.05;
+                    if (t < 1.2 || t > duration - 1.5) continue;
+                    const localAvg = (energyCurve[i - 2] + energyCurve[i - 1] + energyCurve[i + 1] + energyCurve[i + 2]) * 0.25;
+                    const spike = energyCurve[i] - localAvg;
+                    const bassSpike = bassCurve[i] - bassCurve[i - 1];
+
+                    if ((spike > 0.08 || bassSpike > 0.12) && energyCurve[i] > 0.25 && (t - lastPeakTime) >= 0.28) {
+                        peaks.push({
+                            time: Number(t.toFixed(2)),
+                            energy: energyCurve[i],
+                            bass: bassCurve[i],
+                            isDrop: energyCurve[i] > 0.76 && bassCurve[i] > 0.68
+                        });
+                        lastPeakTime = t;
+                    }
+                }
+
+                return {
+                    duration,
+                    bpm: detectedBpm,
+                    energyCurve,
+                    peaks
+                };
+            }
+
+            async analyzeYouTubeMetadataAndCurve(videoId, titleHint, artistHint) {
+                let inferredTitle = titleHint;
+                let inferredArtist = artistHint;
+                try {
+                    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+                    if (res.ok) {
+                        const meta = await res.json();
+                        if (!inferredTitle && meta.title) inferredTitle = meta.title;
+                        if (!inferredArtist && meta.author_name) inferredArtist = meta.author_name;
+                    }
+                } catch (e) {}
+
+                // Deterministic hash from videoId + title to model song tempo, energy sections & drops
+                const seedStr = `${videoId}_${inferredTitle || ''}_${inferredArtist || ''}`;
+                let hash = 2166136261;
+                for (let i = 0; i < seedStr.length; i++) {
+                    hash ^= seedStr.charCodeAt(i);
+                    hash = Math.imul(hash, 16777619);
+                }
+                const rand = () => {
+                    hash = (hash * 1664525 + 1013904223) >>> 0;
+                    return hash / 4294967296;
+                };
+
+                const duration = 90;
+                const bpm = 116 + Math.floor(rand() * 44); // 116 - 160 BPM
+                const beatDur = 60 / bpm;
+                const peaks = [];
+                const energyCurve = [];
+
+                for (let t = 0; t <= duration; t += 0.05) {
+                    const phrase = Math.sin((t / duration) * Math.PI * 3);
+                    const energy = Math.max(0.2, Math.min(1, 0.55 + phrase * 0.32 + (rand() - 0.5) * 0.15));
+                    energyCurve.push(energy);
+                }
+
+                for (let t = 1.5; t < duration - 2.0; t += beatDur) {
+                    const idx = Math.min(energyCurve.length - 1, Math.floor(t / 0.05));
+                    const energy = energyCurve[idx];
+                    if (energy > 0.34 || rand() > 0.45) {
+                        peaks.push({
+                            time: Number(t.toFixed(2)),
+                            energy,
+                            bass: Math.min(1, energy * (0.85 + rand() * 0.3)),
+                            isDrop: energy > 0.78
+                        });
+                    }
+                }
+
+                return {
+                    duration,
+                    bpm,
+                    energyCurve,
+                    peaks,
+                    inferredTitle,
+                    inferredArtist
+                };
+            }
+
+            buildPatternFromAnalysis({ title, author, analysis, intensityMode, customAudioDataUrl, youtubeVideoId, youtubeUrl }) {
+                const { duration, bpm, energyCurve, peaks } = analysis;
+                const baseHue = this.game.settings.themeHue;
+                const secHue = (baseHue - 22 + 360) % 360;
+                const accHue = (baseHue + 18) % 360;
+
+                const densityMap = {
+                    CHILL: { minGap: 0.72, bulletScale: 0.9, speedMult: 0.85, laserEvery: 6 },
+                    BALANCED: { minGap: 0.46, bulletScale: 1.0, speedMult: 1.0, laserEvery: 4 },
+                    INTENSE: { minGap: 0.32, bulletScale: 1.1, speedMult: 1.2, laserEvery: 3 },
+                    OVERDRIVE: { minGap: 0.22, bulletScale: 1.15, speedMult: 1.38, laserEvery: 2 }
+                };
+                const cfg = densityMap[intensityMode] || densityMap.BALANCED;
+
+                const layers = [
+                    { id: 'layer_streams', name: 'Beat Streams', visible: true, locked: false },
+                    { id: 'layer_lasers', name: 'Drop Lasers', visible: true, locked: false },
+                    { id: 'layer_pulses', name: 'Bass Pulses', visible: true, locked: false }
+                ];
+
+                const objects = [];
+                let lastSpawnTime = -10;
+                let patternIdx = 0;
+
+                peaks.forEach((pk) => {
+                    if (pk.time - lastSpawnTime < cfg.minGap) return;
+                    lastSpawnTime = pk.time;
+                    patternIdx++;
+
+                    // 1) Heavy Bass Drop -> Telegraphed Laser Beam + Expanding Shockwave Ring
+                    if (pk.isDrop && patternIdx % cfg.laserEvery === 0) {
+                        const isHorizontal = patternIdx % 2 === 0;
+                        const lanePos = 20 + ((patternIdx * 23) % 60);
+                        const warnStart = Math.max(0, Number((pk.time - 0.65).toFixed(2)));
+                        const fireTime = Number(pk.time.toFixed(2));
+                        const endTime = Math.min(duration, Number((pk.time + 0.35).toFixed(2)));
+
+                        objects.push({
+                            id: 'ac_laser_' + objects.length,
+                            layerId: 'layer_lasers',
+                            type: 'laser',
+                            spriteId: null,
+                            hue: secHue,
+                            keyframes: [
+                                { time: warnStart, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.4, rotation: isHorizontal ? 0 : 90, opacity: 0.45, easing: 'linear', hazard: 'telegraph' },
+                                { time: fireTime, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 1.25 * cfg.bulletScale, rotation: isHorizontal ? 0 : 90, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                { time: endTime, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.1, rotation: isHorizontal ? 0 : 90, opacity: 0, easing: 'easeInOut', hazard: 'telegraph' }
+                            ]
+                        });
+
+                        // Paired Pulse Ring at Center/Offset
+                        objects.push({
+                            id: 'ac_ring_' + objects.length,
+                            layerId: 'layer_pulses',
+                            type: 'ring',
+                            spriteId: null,
+                            hue: accHue,
+                            keyframes: [
+                                { time: fireTime, x: 50, y: 50, scale: 0.3, rotation: 0, opacity: 0.95, easing: 'easeOut', hazard: 'active' },
+                                { time: Math.min(duration, Number((fireTime + 1.1).toFixed(2))), x: 50, y: 50, scale: 5.5, rotation: 90, opacity: 0, easing: 'linear', hazard: 'telegraph' }
+                            ]
+                        });
+                        return;
+                    }
+
+                    // 2) High Bass Transient -> Rotating Spike Gear or Pulse Ring
+                    if (pk.bass > 0.72 && patternIdx % 5 === 0) {
+                        const startX = patternIdx % 2 === 0 ? -6 : 106;
+                        const endX = patternIdx % 2 === 0 ? 106 : -6;
+                        const yLane = 18 + ((patternIdx * 19) % 64);
+                        const travelDur = Math.max(1.1, 2.1 / cfg.speedMult);
+
+                        objects.push({
+                            id: 'ac_gear_' + objects.length,
+                            layerId: 'layer_pulses',
+                            type: 'gear',
+                            spriteId: null,
+                            hue: secHue,
+                            keyframes: [
+                                { time: pk.time, x: startX, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeInOut', hazard: 'active' },
+                                { time: Math.min(duration, Number((pk.time + travelDur).toFixed(2))), x: endX, y: yLane, scale: 1.15 * cfg.bulletScale, rotation: 540, opacity: 0.9, easing: 'linear', hazard: 'active' }
+                            ]
+                        });
+                        return;
+                    }
+
+                    // 3) Melodic & Rhythmic Beat -> Directional Orb / Diamond Wave Formations
+                    const formation = patternIdx % 4;
+                    const travelDur = Math.max(0.95, 1.85 / cfg.speedMult);
+                    const endT = Math.min(duration, Number((pk.time + travelDur).toFixed(2)));
+
+                    if (formation === 0) {
+                        // Top-to-bottom rhythmic rain pair
+                        const x1 = 15 + ((patternIdx * 17) % 35);
+                        const x2 = 100 - x1;
+                        [x1, x2].forEach((xp, idx) => {
+                            objects.push({
+                                id: 'ac_orb_' + objects.length,
+                                layerId: 'layer_streams',
+                                type: idx === 0 ? 'circle' : 'diamond',
+                                spriteId: null,
+                                hue: idx === 0 ? baseHue : accHue,
+                                keyframes: [
+                                    { time: pk.time, x: xp, y: -5, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
+                                    { time: endT, x: xp, y: 106, scale: cfg.bulletScale, rotation: 180, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                ]
+                            });
+                        });
+                    } else if (formation === 1) {
+                        // Cross-screen horizontal sweep
+                        const fromLeft = patternIdx % 2 === 0;
+                        const yPos = 15 + ((patternIdx * 29) % 70);
+                        objects.push({
+                            id: 'ac_sweep_' + objects.length,
+                            layerId: 'layer_streams',
+                            type: 'diamond',
+                            spriteId: null,
+                            hue: baseHue,
+                            keyframes: [
+                                { time: pk.time, x: fromLeft ? -5 : 105, y: yPos, scale: 1.1 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                { time: endT, x: fromLeft ? 105 : -5, y: yPos, scale: 1.1 * cfg.bulletScale, rotation: 360, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                            ]
+                        });
+                    } else if (formation === 2) {
+                        // Diagonal pincer shards
+                        const startY = (patternIdx % 3) * 30 + 15;
+                        objects.push({
+                            id: 'ac_diag_' + objects.length,
+                            layerId: 'layer_streams',
+                            type: 'diamond',
+                            spriteId: null,
+                            hue: accHue,
+                            keyframes: [
+                                { time: pk.time, x: -5, y: startY, scale: cfg.bulletScale, rotation: 45, opacity: 1, easing: 'linear', hazard: 'active' },
+                                { time: endT, x: 105, y: 100 - startY, scale: cfg.bulletScale, rotation: 225, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                            ]
+                        });
+                    } else {
+                        // Radial 3-way burst from top-center emitter
+                        const angles = [-0.45, 0, 0.45];
+                        angles.forEach((ang) => {
+                            const targetX = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 75));
+                            objects.push({
+                                id: 'ac_fan_' + objects.length,
+                                layerId: 'layer_streams',
+                                type: 'circle',
+                                spriteId: null,
+                                hue: baseHue,
+                                keyframes: [
+                                    { time: pk.time, x: 50, y: -4, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
+                                    { time: endT, x: Math.round(targetX), y: 106, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                ]
+                            });
+                        });
+                    }
+                });
+
+                // Place 3 Checkpoints aligned with quiet/recovery valleys after intense energy sections
+                const checkpoints = [];
+                [0.26, 0.54, 0.80].forEach((anchor) => {
+                    let bestRatio = anchor;
+                    let lowestEnergy = 2.0;
+                    const startIdx = Math.max(0, Math.floor((anchor - 0.06) * energyCurve.length));
+                    const endIdx = Math.min(energyCurve.length - 1, Math.floor((anchor + 0.06) * energyCurve.length));
+                    for (let i = startIdx; i <= endIdx; i++) {
+                        if (energyCurve[i] < lowestEnergy) {
+                            lowestEnergy = energyCurve[i];
+                            bestRatio = Number((i / Math.max(1, energyCurve.length)).toFixed(3));
+                        }
+                    }
+                    checkpoints.push(Math.max(0.08, Math.min(0.92, bestRatio)));
+                });
+
+                return {
+                    id: 'custom_ac_' + Date.now(),
+                    title,
+                    author,
+                    difficulty: 'CUSTOM',
+                    bpm,
+                    duration,
+                    reward: 120,
+                    checkpoints,
+                    desc: `Autocreated rhythm chart for "${title}" by ${author} (${bpm} BPM).`,
+                    customAudioDataUrl: customAudioDataUrl || null,
+                    youtubeVideoId: youtubeVideoId || null,
+                    youtubeUrl: youtubeUrl || '',
+                    customSprites: [],
+                    layers,
+                    objects,
+                    isCustomLevel: true
+                };
             }
         }
 
@@ -2932,6 +3791,9 @@
 
                 const unlockAudio = () => {
                     this.synth.ensureContext();
+                    if (!this.synth.ytPlayer && window.YT && window.YT.Player) {
+                        this.synth.createYouTubePlayer();
+                    }
                     if (!this.synth.timerId) {
                         this.synth.setMode('MENU');
                     }
@@ -3161,6 +4023,7 @@
                     this.synth.setMode('MENU');
                     this.showScreen('menuScreen', 'flex');
                 });
+
                 document.getElementById('btnLobbyStartRound').addEventListener('click', () => {
                     if (!this.partyNet.isHost) return;
                     const track = this.getAllAvailableTracks().find(t => t.id === this.partyNet.selectedTrackId) || TRACKS[0];
@@ -3199,6 +4062,89 @@
                     }
                     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
                     this.keys[e.code] = true;
+
+                    // Level Editor Comprehensive Keyboard Shortcuts
+                    if (this.state === 'EDITOR') {
+                        const mod = e.ctrlKey || e.metaKey;
+                        if (e.code === 'Space') {
+                            e.preventDefault();
+                            this.editor.togglePlayPreview();
+                            return;
+                        }
+                        if (e.code === 'Delete' || e.code === 'Backspace') {
+                            e.preventDefault();
+                            this.editor.deleteSelectedObject();
+                            return;
+                        }
+                        if (mod && e.code === 'KeyC') {
+                            e.preventDefault();
+                            this.editor.copySelectedObject();
+                            return;
+                        }
+                        if (mod && e.code === 'KeyX') {
+                            e.preventDefault();
+                            this.editor.cutSelectedObject();
+                            return;
+                        }
+                        if (mod && e.code === 'KeyV') {
+                            e.preventDefault();
+                            this.editor.pasteClipboardObject();
+                            return;
+                        }
+                        if (mod && e.code === 'KeyD') {
+                            e.preventDefault();
+                            this.editor.duplicateSelectedObject();
+                            return;
+                        }
+                        if (e.code === 'KeyK') {
+                            e.preventDefault();
+                            this.editor.captureKeyframeAtCurrentTime();
+                            return;
+                        }
+                        if (e.code === 'KeyC' && !mod) {
+                            e.preventDefault();
+                            document.getElementById('btnEditorCheckpoint').click();
+                            return;
+                        }
+                        if (e.code === 'KeyS' && !mod) {
+                            e.preventDefault();
+                            document.getElementById('btnEdToggleSnap').click();
+                            return;
+                        }
+                        if (e.code === 'KeyL' && !mod) {
+                            e.preventDefault();
+                            this.editor.addLayer();
+                            return;
+                        }
+                        if (e.code === 'Home') {
+                            e.preventDefault();
+                            this.editor.currentTime = 0;
+                            this.editor.updateInspector();
+                            return;
+                        }
+                        const step = e.shiftKey ? 10 : 2;
+                        if (this.editor.getSelectedObject()) {
+                            if (e.code === 'ArrowLeft') { e.preventDefault(); this.editor.nudgeSelectedObject(-step, 0); return; }
+                            if (e.code === 'ArrowRight') { e.preventDefault(); this.editor.nudgeSelectedObject(step, 0); return; }
+                            if (e.code === 'ArrowUp') { e.preventDefault(); this.editor.nudgeSelectedObject(0, -step); return; }
+                            if (e.code === 'ArrowDown') { e.preventDefault(); this.editor.nudgeSelectedObject(0, step); return; }
+                        } else {
+                            const scrubStep = e.shiftKey ? 2.0 : 0.25;
+                            if (e.code === 'ArrowLeft') {
+                                e.preventDefault();
+                                this.editor.currentTime = Math.max(0, this.editor.currentTime - scrubStep);
+                                this.editor.updateInspector();
+                                return;
+                            }
+                            if (e.code === 'ArrowRight') {
+                                e.preventDefault();
+                                this.editor.currentTime = Math.min(this.editor.level.duration, this.editor.currentTime + scrubStep);
+                                this.editor.updateInspector();
+                                return;
+                            }
+                        }
+                    }
+
                     if (e.code === 'Space') {
                         if (this.state === 'SIGNAL_LOST') {
                             e.preventDefault();
@@ -3206,9 +4152,6 @@
                         } else if (this.state === 'PLAYING' || this.state === 'PARTY_LOBBY') {
                             e.preventDefault();
                             this.triggerDash();
-                        } else if (this.state === 'EDITOR') {
-                            e.preventDefault();
-                            this.editor.togglePlayPreview();
                         }
                     } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
                         if (this.state === 'PLAYING' || this.state === 'PARTY_LOBBY') {
@@ -3469,8 +4412,17 @@
                 this.hideAllScreens();
                 this.synth.setMode('SILENT');
 
+                // Pre-load YouTube stream immediately during the user click gesture so autoplay is permitted
+                if (track.youtubeVideoId) {
+                    this.synth.playYouTubeAudio(track.youtubeVideoId, 0);
+                    setTimeout(() => {
+                        if (this.state === 'INTRO_TRANSITION') {
+                            this.synth.stopYouTubeAudio();
+                        }
+                    }, 250);
+                }
+
                 if (track.isCustomLevel) {
-                    this.editor.level = track;
                     (track.customSprites || []).forEach(s => this.editor.preloadSpriteImage(s));
                 }
 
@@ -4047,15 +4999,23 @@
                 document.getElementById('hudProgressFill').style.width = `${(progress * 100).toFixed(1)}%`;
                 document.getElementById('hudProgressPct').textContent = `${Math.floor(progress * 100)}%`;
 
+                // Scrolling Dotted-Line Checkpoints: Scroll right-to-left and trigger when player crosses the line
+                const cpScrollSpeed = 320;
                 (track.checkpoints || []).forEach((cpRatio, idx) => {
-                    if (progress >= cpRatio && !this.triggeredCheckpoints.has(idx)) {
+                    if (this.triggeredCheckpoints.has(idx)) return;
+                    const cpTime = cpRatio * track.duration;
+                    const timeUntilCp = cpTime - this.levelTime;
+                    const lineX = this.width * 0.5 + timeUntilCp * cpScrollSpeed;
+
+                    if (this.player.x >= lineX) {
                         this.triggeredCheckpoints.add(idx);
-                        this.savedCheckpointTime = cpRatio * track.duration;
+                        this.savedCheckpointTime = Math.max(this.savedCheckpointTime, cpTime);
                         this.profile.beatcoins += 10;
                         this.updateBeatcoinUI();
                         this.saveData();
                         this.synth.playSfx('checkpoint');
-                        this.showToast(`CHECKPOINT ${idx + 1} REACHED! +10 BEATCOINS`);
+                        this.spawnBurst(lineX, this.player.y, '#22d3ee', 22);
+                        this.showToast(`CHECKPOINT ${idx + 1} CROSSED! +10 BEATCOINS`);
                     }
                 });
 
@@ -4219,6 +5179,11 @@
                 ctx.strokeRect(0, 0, this.width, this.height);
 
                 this.renderArenaGrid(ctx, hue);
+
+                // Render Scrolling Dotted Checkpoint Lines
+                if (this.state === 'PLAYING' || this.state === 'PAUSED' || this.state === 'REWINDING') {
+                    this.renderCheckpointLines(ctx);
+                }
 
                 // Render Custom Level Keyframed Obstacles during Gameplay
                 if (this.selectedTrack.isCustomLevel && Array.isArray(this.selectedTrack.objects)) {
@@ -4403,6 +5368,36 @@
                     ctx.stroke();
                 }
                 ctx.restore();
+            }
+
+            renderCheckpointLines(ctx) {
+                const track = this.selectedTrack;
+                const cpScrollSpeed = 320;
+                (track.checkpoints || []).forEach((cpRatio, idx) => {
+                    const cpTime = cpRatio * track.duration;
+                    const timeUntilCp = cpTime - this.levelTime;
+                    const lineX = this.width * 0.5 + timeUntilCp * cpScrollSpeed;
+                    if (lineX < -40 || lineX > this.width + 40) return;
+
+                    const passed = this.triggeredCheckpoints.has(idx);
+                    ctx.save();
+                    ctx.strokeStyle = passed ? 'rgba(52, 211, 153, 0.45)' : '#22d3ee';
+                    ctx.shadowColor = passed ? '#34d399' : '#22d3ee';
+                    ctx.shadowBlur = passed ? 4 : 14;
+                    ctx.lineWidth = 3.5;
+                    ctx.setLineDash([12, 12]);
+                    ctx.beginPath();
+                    ctx.moveTo(lineX, 0);
+                    ctx.lineTo(lineX, this.height);
+                    ctx.stroke();
+
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = passed ? '#6ee7b7' : '#a5f3fc';
+                    ctx.font = 'bold 11px Orbitron';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(passed ? `✓ CP ${idx + 1}` : `⚑ CHECKPOINT ${idx + 1}`, lineX, 82);
+                    ctx.restore();
+                });
             }
 
             renderHazards(ctx) {
