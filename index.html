@@ -6,6 +6,7 @@
     <title>NEOBEATS</title>
     <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23120e02'/%3E%3Cstop offset='100%25' stop-color='%233d2800'/%3E%3C/linearGradient%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='55%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23sky)'/%3E%3Ccircle cx='32' cy='31' r='18' fill='url(%23sun)'/%3E%3Crect x='12' y='32' width='40' height='2.2' fill='%23120e02'/%3E%3Crect x='12' y='36.5' width='40' height='2.8' fill='%23120e02'/%3E%3Crect x='12' y='41.5' width='40' height='3.5' fill='%23120e02'/%3E%3Crect x='0' y='44' width='64' height='20' fill='%230d0a02'/%3E%3Cline x1='0' y1='44' x2='64' y2='44' stroke='%23fde047' stroke-width='2'/%3E%3Cg stroke='%23f59e0b' stroke-width='1.2' opacity='0.85'%3E%3Cline x1='32' y1='44' x2='32' y2='64'/%3E%3Cline x1='22' y1='44' x2='10' y2='64'/%3E%3Cline x1='42' y1='44' x2='54' y2='64'/%3E%3Cline x1='12' y1='44' x2='-6' y2='64'/%3E%3Cline x1='52' y1='44' x2='70' y2='64'/%3E%3Cline x1='0' y1='50' x2='64' y2='50'/%3E%3Cline x1='0' y1='57' x2='64' y2='57'/%3E%3C/g%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -612,7 +613,7 @@
                         </button>
                     </div>
                     <p class="text-xs text-amber-200/80 leading-relaxed">
-                        Connect with players on your local WiFi / browser network. Rescue downed teammates in <span class="text-amber-300 font-bold">"Help me!"</span> bubbles within 15s—if everyone goes down, the party rewinds to the last checkpoint!
+                        Connect with players across browser tabs or devices using a 4-digit room code. Rescue downed teammates in <span class="text-amber-300 font-bold">"Help me!"</span> bubbles within 15s—if everyone goes down, the party rewinds to the last checkpoint!
                     </p>
                 </div>
 
@@ -2051,7 +2052,7 @@
         }
 
         /* =========================================================================
-           3. LOCAL-NETWORK PARTY MODE SYNC (BROADCASTCHANNEL)
+           3. PARTY MODE SYNC (BROADCASTCHANNEL + CROSS-DEVICE PEERJS WEBRTC)
            ========================================================================= */
         class PartyNetworkManager {
             constructor(game) {
@@ -2066,6 +2067,10 @@
                 this.publicRooms = new Map();
                 this.channel = null;
 
+                // Cross-device WebRTC mesh via PeerJS
+                this.rtcPeer = null;
+                this.rtcConnections = new Map();
+
                 try {
                     this.channel = new BroadcastChannel('beatwave_party_net_v1');
                     this.channel.onmessage = (ev) => this.handleMessage(ev.data);
@@ -2073,7 +2078,83 @@
                     this.channel = null;
                 }
 
-                setInterval(() => this.heartbeat(), 250);
+                // High-frequency 33ms (30Hz) sync loop for smooth movement & instant visibility
+                setInterval(() => this.heartbeat(), 33);
+            }
+
+            cleanupRtc() {
+                this.rtcConnections.forEach(conn => {
+                    try { conn.close(); } catch (e) {}
+                });
+                this.rtcConnections.clear();
+                if (this.rtcPeer) {
+                    try { this.rtcPeer.destroy(); } catch (e) {}
+                    this.rtcPeer = null;
+                }
+            }
+
+            setupRtcHost(code) {
+                this.cleanupRtc();
+                if (typeof window.Peer === 'undefined') return;
+                try {
+                    const hostPeerId = `neobeats-room-${code}`;
+                    this.rtcPeer = new window.Peer(hostPeerId, { debug: 0 });
+                    this.rtcPeer.on('connection', (conn) => {
+                        this.bindRtcConnection(conn);
+                    });
+                    this.rtcPeer.on('error', () => {});
+                } catch (e) {}
+            }
+
+            setupRtcClient(code) {
+                this.cleanupRtc();
+                if (typeof window.Peer === 'undefined') return;
+                try {
+                    this.rtcPeer = new window.Peer({ debug: 0 });
+                    this.rtcPeer.on('open', () => {
+                        if (!this.roomCode || this.roomCode !== code) return;
+                        const conn = this.rtcPeer.connect(`neobeats-room-${code}`, { reliable: false });
+                        this.bindRtcConnection(conn);
+                    });
+                    this.rtcPeer.on('error', () => {});
+                } catch (e) {}
+            }
+
+            bindRtcConnection(conn) {
+                if (!conn) return;
+                conn.on('open', () => {
+                    this.rtcConnections.set(conn.peer, conn);
+                    this.sendLocalStatePacket();
+                    if (this.isHost) {
+                        this.broadcast({
+                            type: 'ROOM_ANNOUNCE',
+                            code: this.roomCode,
+                            hostId: this.localId,
+                            maxPlayers: this.maxPlayers,
+                            isPublic: this.isPublic,
+                            trackId: this.selectedTrackId,
+                            count: 1 + this.peers.size
+                        });
+                    }
+                });
+                conn.on('data', (data) => {
+                    if (!data || typeof data !== 'object') return;
+                    this.handleMessage(data);
+                    // Host relays client packets to all other connected WebRTC clients
+                    if (this.isHost) {
+                        this.rtcConnections.forEach((otherConn, peerKey) => {
+                            if (peerKey !== conn.peer && otherConn.open) {
+                                try { otherConn.send(data); } catch (e) {}
+                            }
+                        });
+                    }
+                });
+                conn.on('close', () => {
+                    this.rtcConnections.delete(conn.peer);
+                });
+                conn.on('error', () => {
+                    this.rtcConnections.delete(conn.peer);
+                });
             }
 
             createRoom(maxPlayers, isPublic) {
@@ -2082,7 +2163,9 @@
                 this.maxPlayers = maxPlayers;
                 this.isPublic = isPublic;
                 this.peers.clear();
+                this.setupRtcHost(this.roomCode);
                 this.broadcast({ type: 'ROOM_ANNOUNCE', code: this.roomCode, hostId: this.localId, maxPlayers: this.maxPlayers, isPublic: this.isPublic, trackId: this.selectedTrackId, count: 1 });
+                this.sendLocalStatePacket();
                 return this.roomCode;
             }
 
@@ -2090,13 +2173,16 @@
                 this.roomCode = code.trim();
                 this.isHost = false;
                 this.peers.clear();
+                this.setupRtcClient(this.roomCode);
                 this.broadcast({ type: 'PLAYER_JOIN', code: this.roomCode, id: this.localId });
+                this.sendLocalStatePacket();
             }
 
             leaveRoom() {
                 if (this.roomCode) {
                     this.broadcast({ type: 'PLAYER_LEAVE', code: this.roomCode, id: this.localId });
                 }
+                this.cleanupRtc();
                 this.roomCode = null;
                 this.isHost = false;
                 this.peers.clear();
@@ -2108,6 +2194,39 @@
                         this.channel.postMessage(msg);
                     } catch (e) {}
                 }
+                this.rtcConnections.forEach((conn) => {
+                    if (conn && conn.open) {
+                        try { conn.send(msg); } catch (e) {}
+                    }
+                });
+            }
+
+            buildLocalStatePacket() {
+                const w = this.game.width || this.game.virtualWidth || 1280;
+                const h = this.game.height || this.game.virtualHeight || 720;
+                return {
+                    type: 'PLAYER_STATE',
+                    code: this.roomCode,
+                    id: this.localId,
+                    name: this.game.profile.playerName || 'PLAYER',
+                    nx: w > 0 ? this.game.player.x / w : 0.5,
+                    ny: h > 0 ? this.game.player.y / h : 0.5,
+                    hue: this.game.profile.playerHue,
+                    shape: this.game.profile.equippedShape,
+                    accessories: this.game.getEquippedAccessoryList(),
+                    hp: this.game.player.hp,
+                    inBubble: this.game.partyBubble.active,
+                    eliminated: this.game.partyBubble.eliminated,
+                    bubbleTimer: this.game.partyBubble.timer,
+                    scaleX: this.game.player.scaleX,
+                    scaleY: this.game.player.scaleY,
+                    moveAngle: this.game.player.moveAngle
+                };
+            }
+
+            sendLocalStatePacket() {
+                if (!this.roomCode) return;
+                this.broadcast(this.buildLocalStatePacket());
             }
 
             heartbeat() {
@@ -2115,9 +2234,16 @@
                 this.publicRooms.forEach((room, code) => {
                     if (now - room.ts > 2500) this.publicRooms.delete(code);
                 });
+                let removedPeer = false;
                 this.peers.forEach((peer, id) => {
-                    if (now - peer.ts > 2500) this.peers.delete(id);
+                    if (now - peer.ts > 3500) {
+                        this.peers.delete(id);
+                        removedPeer = true;
+                    }
                 });
+                if (removedPeer) {
+                    this.game.updateLobbyPlayerCountUI();
+                }
 
                 if (this.game.state === 'PARTY_HUB') {
                     this.game.renderPublicRoomsList();
@@ -2137,25 +2263,8 @@
                     });
                 }
 
-                if (this.game.state === 'PARTY_LOBBY' || this.game.state === 'PLAYING') {
-                    this.broadcast({
-                        type: 'PLAYER_STATE',
-                        code: this.roomCode,
-                        id: this.localId,
-                        name: this.game.profile.playerName || 'PLAYER',
-                        nx: this.game.width > 0 ? this.game.player.x / this.game.width : 0.5,
-                        ny: this.game.height > 0 ? this.game.player.y / this.game.height : 0.5,
-                        hue: this.game.profile.playerHue,
-                        shape: this.game.profile.equippedShape,
-                        accessories: this.game.getEquippedAccessoryList(),
-                        hp: this.game.player.hp,
-                        inBubble: this.game.partyBubble.active,
-                        eliminated: this.game.partyBubble.eliminated,
-                        bubbleTimer: this.game.partyBubble.timer,
-                        scaleX: this.game.player.scaleX,
-                        scaleY: this.game.player.scaleY,
-                        moveAngle: this.game.player.moveAngle
-                    });
+                if (this.game.isPartyMode || this.game.state === 'PARTY_LOBBY' || this.game.state === 'PLAYING' || this.game.state === 'INTRO_TRANSITION' || this.game.state === 'PAUSED') {
+                    this.sendLocalStatePacket();
                     this.game.updateLobbyPlayerCountUI();
                 }
             }
@@ -2173,15 +2282,43 @@
                         const sel = document.getElementById('lobbyTrackSelect');
                         if (sel) sel.value = msg.trackId;
                     }
+                } else if (msg.type === 'PLAYER_JOIN') {
+                    if (this.roomCode === msg.code && msg.id !== this.localId) {
+                        this.sendLocalStatePacket();
+                        if (this.isHost) {
+                            this.broadcast({
+                                type: 'ROOM_ANNOUNCE',
+                                code: this.roomCode,
+                                hostId: this.localId,
+                                maxPlayers: this.maxPlayers,
+                                isPublic: this.isPublic,
+                                trackId: this.selectedTrackId,
+                                count: 1 + this.peers.size
+                            });
+                        }
+                    }
                 } else if (msg.type === 'PLAYER_STATE') {
                     if (this.roomCode === msg.code && msg.id !== this.localId) {
                         const prev = this.peers.get(msg.id);
+                        const isNewPeer = !prev;
+                        const targetNx = typeof msg.nx === 'number' ? msg.nx : 0.5;
+                        const targetNy = typeof msg.ny === 'number' ? msg.ny : 0.5;
                         this.peers.set(msg.id, {
                             ...msg,
+                            nx: prev ? prev.nx : targetNx,
+                            ny: prev ? prev.ny : targetNy,
+                            targetNx,
+                            targetNy,
                             chatText: prev?.chatText || null,
                             chatExpiry: prev?.chatExpiry || 0,
                             ts: Date.now()
                         });
+                        if (isNewPeer) {
+                            this.sendLocalStatePacket();
+                            if (this.game && typeof this.game.showToast === 'function') {
+                                this.game.showToast(`${(msg.name || 'PLAYER').toUpperCase()} JOINED PARTY!`);
+                            }
+                        }
                         this.game.updateLobbyPlayerCountUI();
                     }
                 } else if (msg.type === 'PARTY_CHAT') {
@@ -5429,6 +5566,10 @@
                     this.showScreen('menuScreen', 'flex');
                 });
 
+                window.addEventListener('beforeunload', () => {
+                    this.partyNet.leaveRoom();
+                });
+
                 // Party Quick Chat Input Handlers
                 const partyChatInput = document.getElementById('partyChatInput');
                 const submitPartyChat = () => {
@@ -6090,6 +6231,9 @@
                 this.player.hp = 3;
                 this.partyBubble.active = false;
                 this.partyBubble.eliminated = false;
+
+                // Broadcast initial position immediately so teammates see us right away
+                this.partyNet.sendLocalStatePacket();
 
                 this.lobbyCoins = [];
                 for (let i = 0; i < 8; i++) {
@@ -7112,6 +7256,19 @@
                 this.beatPulse = Math.max(0, this.beatPulse - dt * 3.2);
                 this.gridOffset = (this.gridOffset + dt * 140) % 600;
 
+                // Smoothly interpolate remote party peers so movement is fluid at any framerate
+                if (this.isPartyMode && this.partyNet && this.partyNet.peers.size > 0) {
+                    const blend = Math.min(1, dt * 22);
+                    this.partyNet.peers.forEach(peer => {
+                        if (typeof peer.targetNx === 'number') {
+                            peer.nx += (peer.targetNx - peer.nx) * blend;
+                        }
+                        if (typeof peer.targetNy === 'number') {
+                            peer.ny += (peer.targetNy - peer.ny) * blend;
+                        }
+                    });
+                }
+
                 // 5-Minute Playtime Beatcoin Reward (+25 BC every 300s)
                 this.playtimeRewardSeconds -= dt;
                 if (this.playtimeRewardSeconds <= 0) {
@@ -7714,8 +7871,8 @@
                     if (this.isPartyMode) {
                         this.partyNet.peers.forEach(peer => {
                             if (peer.eliminated) return;
-                            const px = peer.nx * this.width;
-                            const py = peer.ny * this.height;
+                            const px = (typeof peer.nx === 'number' ? peer.nx : 0.5) * this.width;
+                            const py = (typeof peer.ny === 'number' ? peer.ny : 0.5) * this.height;
                             const chatMsg = peer.chatExpiry > performance.now() ? peer.chatText : null;
                             this.renderCharacterWithBubble(
                                 ctx, px, py, this.player.size,
@@ -7723,7 +7880,7 @@
                                 peer.scaleX || 1, peer.scaleY || 1, 0,
                                 peer.inBubble, false,
                                 showNameTag ? (peer.name || 'PLAYER') : null, nameAlpha,
-                                chatMsg
+                                chatMsg, peer.moveAngle || 0
                             );
                         });
                     }
