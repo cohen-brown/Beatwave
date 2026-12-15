@@ -865,6 +865,7 @@
                     <button data-spawn-type="volt_bolt" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⚡ VOLT BOLT</button>
                     <button data-spawn-type="neon_arrow" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">➤ DART ARROW</button>
                     <button data-spawn-type="bumper_block" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">■ HAZARD BLOCK</button>
+                    <button data-spawn-type="lyric_text" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left border-cyan-400/70 text-cyan-200">♪ LYRIC TEXT</button>
                 </div>
 
                 <div class="border-t border-amber-400/20 pt-2 mt-1">
@@ -880,7 +881,7 @@
                 <canvas id="editorStageCanvas" class="w-full h-full block cursor-crosshair"></canvas>
                 <div class="absolute top-2 left-2 pointer-events-none flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-black/75 border border-amber-400/40 font-display text-[10px] text-amber-200">
-                        DRAG OBJECTS & CHECKPOINTS • [CTRL+C/X/V] • [K] KEYFRAME • [DEL] REMOVE • SNAP: <span id="edSnapStatus">BEAT</span>
+                        DRAG CENTER MOVE • CORNER CIRCLES SCALE • OUTER RING ROTATE • [DEL] REMOVE • SNAP: <span id="edSnapStatus">BEAT</span>
                     </span>
                     <span id="edAudioBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-950/85 border border-emerald-400/50 font-display text-[10px] text-emerald-300">
                         CUSTOM AUDIO LOADED
@@ -911,30 +912,35 @@
                         <span id="edInspTime" class="font-display text-[11px] text-white">t = 0.00s</span>
                     </div>
 
+                    <label id="edPropTextWrap" class="hidden bg-black/50 p-1.5 rounded-lg border border-cyan-400/40 text-[11px] font-display">
+                        <span class="text-cyan-300 block text-[9px]">LYRIC CAPTION TEXT (TOP LOCKED)</span>
+                        <input id="edPropText" type="text" maxlength="64" placeholder="Enter lyric line..." class="w-full bg-transparent text-white font-bold outline-none">
+                    </label>
+
                     <div class="grid grid-cols-2 gap-1.5 text-[11px] font-display">
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">POS X (0-100%)</span>
-                            <input id="edPropX" type="number" step="1" min="-20" max="120" class="w-full bg-transparent text-white font-bold outline-none">
+                            <span class="text-amber-200/70 block text-[9px]">POS X (%)</span>
+                            <input id="edPropX" type="number" step="1" min="-20" max="120" value="50" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">POS Y (0-100%)</span>
-                            <input id="edPropY" type="number" step="1" min="-20" max="120" class="w-full bg-transparent text-white font-bold outline-none">
+                            <span class="text-amber-200/70 block text-[9px]">POS Y (%)</span>
+                            <input id="edPropY" type="number" step="1" min="-20" max="120" value="50" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
                             <span class="text-amber-200/70 block text-[9px]">SCALE</span>
-                            <input id="edPropScale" type="number" step="0.1" min="0.2" max="8" class="w-full bg-transparent text-white font-bold outline-none">
+                            <input id="edPropScale" type="number" step="0.1" min="0.2" max="8" value="1" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
                             <span class="text-amber-200/70 block text-[9px]">ROTATION (°)</span>
-                            <input id="edPropRot" type="number" step="15" min="-3600" max="3600" class="w-full bg-transparent text-white font-bold outline-none">
+                            <input id="edPropRot" type="number" step="5" value="0" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">OPACITY (0-1)</span>
-                            <input id="edPropOpacity" type="number" step="0.1" min="0" max="1" class="w-full bg-transparent text-white font-bold outline-none">
+                            <span class="text-amber-200/70 block text-[9px]">OPACITY</span>
+                            <input id="edPropOpacity" type="number" step="0.05" min="0" max="1" value="1" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                         <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">HUE TINT</span>
-                            <input id="edPropHue" type="number" step="10" min="0" max="360" class="w-full bg-transparent text-white font-bold outline-none">
+                            <span class="text-amber-200/70 block text-[9px]">COLOR HUE (°)</span>
+                            <input id="edPropHue" type="number" step="5" min="0" max="360" value="45" class="w-full bg-transparent text-white font-bold outline-none">
                         </label>
                     </div>
 
@@ -1555,6 +1561,8 @@
                 this.ytLastCheckTs = 0;
                 this.ytBufferingStreak = 0;
                 this.ytLoadStartTs = 0;
+                this.ytReadyForGameplay = false;
+                this.ytReadyCallbacks = [];
             }
 
             static extractYouTubeVideoId(input) {
@@ -1603,6 +1611,7 @@
                 if (!videoId) return;
                 this.ytVideoId = videoId;
                 this.ytFallbackToSynth = false;
+                this.ytReadyForGameplay = false;
                 this.ytLoadStartTs = performance.now();
                 this.ytLastMediaTime = 0;
                 this.ytLastCheckTs = performance.now();
@@ -1683,10 +1692,14 @@
                                 if (state === 1) {
                                     this.ytBufferingStreak = 0;
                                     const data = ev.target.getVideoData ? ev.target.getVideoData() : null;
+                                    const curTime = ev.target.getCurrentTime ? ev.target.getCurrentTime() : 0;
                                     if (data && data.video_id && this.ytVideoId && data.video_id !== this.ytVideoId) {
                                         this.setAdOverlayVisible(true);
                                     } else {
                                         this.setAdOverlayVisible(false);
+                                        if (curTime >= 0.05) {
+                                            this.markYouTubeReadyForGameplay();
+                                        }
                                     }
                                 } else if (state === 3 || state === -1) {
                                     this.ytBufferingStreak++;
@@ -1698,6 +1711,7 @@
                             onError: (ev) => {
                                 this.setAdOverlayVisible(false);
                                 this.ytFallbackToSynth = true;
+                                this.markYouTubeReadyForGameplay();
                                 if (this.ctx && this.ctx.state === 'running') {
                                     this.nextNoteTime = this.ctx.currentTime + 0.05;
                                 }
@@ -1709,7 +1723,25 @@
                     });
                 } catch (e) {
                     this.ytFallbackToSynth = true;
+                    this.markYouTubeReadyForGameplay();
                 }
+            }
+
+            markYouTubeReadyForGameplay() {
+                if (this.ytReadyForGameplay) return;
+                this.ytReadyForGameplay = true;
+                const cbs = this.ytReadyCallbacks.splice(0, this.ytReadyCallbacks.length);
+                cbs.forEach(fn => {
+                    try { fn(); } catch (e) {}
+                });
+            }
+
+            waitForYouTubeReady(onReady) {
+                if (!this.ytVideoId || this.ytFallbackToSynth || this.ytReadyForGameplay) {
+                    onReady();
+                    return;
+                }
+                this.ytReadyCallbacks.push(onReady);
             }
 
             monitorYouTubePlayback() {
@@ -1734,8 +1766,9 @@
 
                     if (diffVideoId || stuckAtStartWhilePlaying) {
                         this.setAdOverlayVisible(true);
-                    } else if (pState === 1 && curTime >= 0.25) {
+                    } else if (pState === 1 && curTime >= 0.05) {
                         this.setAdOverlayVisible(false);
+                        this.markYouTubeReadyForGameplay();
                     }
 
                     this.ytLastMediaTime = curTime;
@@ -1746,6 +1779,8 @@
             stopYouTube() {
                 this.ytVideoId = null;
                 this.ytPendingVideoId = null;
+                this.ytReadyForGameplay = false;
+                this.ytReadyCallbacks = [];
                 this.setAdOverlayVisible(false);
                 if (this.ytPlayer && this.ytReady) {
                     try {
@@ -2238,374 +2273,90 @@
                 this.selectedObjId = null;
                 this.clipboardObj = null;
                 this.draggingObj = false;
+                this.transformMode = null; // 'move' | 'scale' | 'rotate'
+                this.transformStart = null;
                 this.scrubbingTimeline = false;
                 this.draggingCheckpointIdx = -1;
+                this.timelineEdgeDrag = null; // { objId, edge: 'start' | 'end' }
+                this.timelineBodyDrag = null; // { objId, grabOffsetTime, origStartTime, span, origKeyframes }
 
                 // Image cache for custom sprites
                 this.spriteImages = new Map();
 
-                // Pixel Art Editor state (16x16 grid)
-                this.pixGrid = Array.from({ length: 16 }, () => Array(16).fill(null));
+                // Pixel Art Studio state
                 this.pixTool = 'pen';
                 this.pixColor = '#fbbf24';
                 this.pixDrawing = false;
-
-                // Autocreate pending file buffer/dataUrl
+                this.pixGrid = Array.from({ length: 16 }, () => Array(16).fill(null));
                 this.acPendingFile = null;
 
-                this.bindEditorEvents();
-            }
-
-            createDefaultLevel() {
-                return {
-                    id: 'custom_' + Date.now(),
-                    title: 'CUSTOM FREQUENCY',
-                    author: 'Creator',
-                    difficulty: 'CUSTOM',
-                    bpm: 130,
-                    duration: 60,
-                    reward: 100,
-                    checkpoints: [0.33, 0.66],
-                    customAudioDataUrl: null,
-                    youtubeVideoId: null,
-                    customSprites: [],
-                    layers: [
-                        { id: 'layer_1', name: 'Layer 1 (Main)', visible: true, locked: false },
-                        { id: 'layer_2', name: 'Layer 2 (Lasers)', visible: true, locked: false }
-                    ],
-                    objects: []
-                };
-            }
-
-            open() {
-                this.isPlaying = false;
-                this.game.synth.setMode('SILENT');
-                this.syncHeaderInputsFromLevel();
-                this.renderLayerList();
-                this.renderCustomSpritePalette();
-                this.updateInspector();
-                this.resizeCanvases();
-            }
-
-            resizeCanvases() {
-                if (this.stageCanvas) {
-                    this.stageCanvas.width = this.stageCanvas.clientWidth || 640;
-                    this.stageCanvas.height = this.stageCanvas.clientHeight || 360;
-                }
-                if (this.tlCanvas) {
-                    const totalW = Math.max(this.tlCanvas.parentElement?.clientWidth || 600, this.level.duration * this.pixelsPerSecond + 120);
-                    this.tlCanvas.width = totalW;
-                    this.tlCanvas.height = Math.max(130, this.level.layers.length * 34 + 28);
-                }
-            }
-
-            syncHeaderInputsFromLevel() {
-                document.getElementById('edTrackTitle').value = this.level.title;
-                document.getElementById('edTrackAuthor').value = this.level.author;
-                document.getElementById('edTrackBpm').value = this.level.bpm;
-                document.getElementById('edTrackDuration').value = this.level.duration;
-                const clampedReward = Math.max(0, Math.min(250, Math.round(Number(this.level.reward ?? 100))));
-                this.level.reward = clampedReward;
-                const rewardInput = document.getElementById('edTrackReward');
-                if (rewardInput) rewardInput.value = clampedReward;
-                const audioBadge = document.getElementById('edAudioBadge');
-                if (this.level.youtubeVideoId) {
-                    audioBadge.textContent = `YOUTUBE LINKED (${this.level.youtubeVideoId})`;
-                    audioBadge.classList.remove('hidden');
-                } else if (this.level.customAudioDataUrl) {
-                    audioBadge.textContent = 'CUSTOM FILE AUDIO LOADED';
-                    audioBadge.classList.remove('hidden');
-                } else {
-                    audioBadge.classList.add('hidden');
-                }
-            }
-
-            bindEditorEvents() {
-                document.getElementById('btnEditorExit').addEventListener('click', () => {
-                    this.isPlaying = false;
-                    this.game.state = 'MENU';
-                    this.game.synth.setMode('MENU');
-                    this.game.showScreen('menuScreen', 'flex');
-                });
-
+                // Header Metadata Inputs
                 document.getElementById('edTrackTitle').addEventListener('input', (e) => {
-                    this.level.title = e.target.value || 'CUSTOM LEVEL';
+                    this.level.title = (e.target.value || 'CUSTOM FREQUENCY').toUpperCase();
                 });
                 document.getElementById('edTrackAuthor').addEventListener('input', (e) => {
                     this.level.author = e.target.value || 'Creator';
                 });
-                document.getElementById('edTrackBpm').addEventListener('change', (e) => {
-                    this.level.bpm = Math.max(60, Math.min(240, parseInt(e.target.value, 10) || 130));
+                document.getElementById('edTrackBpm').addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(val)) this.level.bpm = Math.max(60, Math.min(240, val));
                 });
-                document.getElementById('edTrackDuration').addEventListener('change', (e) => {
-                    this.level.duration = Math.max(15, Math.min(300, parseInt(e.target.value, 10) || 60));
-                    this.resizeCanvases();
-                });
-                document.getElementById('edTrackReward').addEventListener('change', (e) => {
-                    const raw = parseInt(e.target.value, 10);
-                    const val = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(250, raw));
-                    this.level.reward = val;
-                    e.target.value = val;
-                    if (raw > 250) {
-                        this.game.showToast('CUSTOM REWARD CAPPED AT 250 BC');
+                document.getElementById('edTrackDuration').addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(val)) {
+                        this.level.duration = Math.max(15, Math.min(600, val));
+                        this.resizeCanvases();
                     }
                 });
-
-                // Custom Audio File Import
-                document.getElementById('edAudioFileInput').addEventListener('change', (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        this.level.customAudioDataUrl = reader.result;
-                        this.level.youtubeVideoId = null;
-                        const badge = document.getElementById('edAudioBadge');
-                        badge.textContent = 'CUSTOM FILE AUDIO LOADED';
-                        badge.classList.remove('hidden');
-                        this.game.showToast(`LOADED AUDIO: ${file.name}`);
-                    };
-                    reader.readAsDataURL(file);
+                document.getElementById('edTrackReward').addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(val)) this.level.reward = Math.max(0, Math.min(250, val));
                 });
 
-                // YouTube Soundtrack Modal Controls
-                document.getElementById('btnEditorOnlineAudio').addEventListener('click', () => {
-                    document.getElementById('edYoutubeUrlInput').value = this.level.youtubeVideoId
-                        ? `https://www.youtube.com/watch?v=${this.level.youtubeVideoId}`
-                        : '';
-                    const modal = document.getElementById('onlineAudioModal');
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                });
-
-                document.getElementById('btnCloseOnlineAudioModal').addEventListener('click', () => {
-                    const modal = document.getElementById('onlineAudioModal');
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                });
-
-                document.getElementById('btnSaveYoutubeUrl').addEventListener('click', () => {
-                    const rawInput = document.getElementById('edYoutubeUrlInput').value.trim();
-                    const videoId = BeatwaveSynth.extractYouTubeVideoId(rawInput);
-                    if (!videoId) {
-                        this.game.showToast('INVALID YOUTUBE URL OR VIDEO ID');
-                        return;
-                    }
-                    this.level.youtubeVideoId = videoId;
-                    this.level.customAudioDataUrl = null;
-                    this.game.synth.ensureYouTubeApi();
-                    this.syncHeaderInputsFromLevel();
-                    const modal = document.getElementById('onlineAudioModal');
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                    this.game.showToast(`LINKED YOUTUBE TRACK: ${videoId}`);
-                });
-
-                document.getElementById('btnClearOnlineAudio').addEventListener('click', () => {
-                    this.level.youtubeVideoId = null;
-                    this.game.synth.stopYouTube();
-                    document.getElementById('edYoutubeUrlInput').value = '';
-                    this.syncHeaderInputsFromLevel();
-                    const modal = document.getElementById('onlineAudioModal');
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                    this.game.showToast('CLEARED YOUTUBE SOUNDTRACK');
-                });
-
-                // Autocreate Modal Controls
-                document.getElementById('btnEditorAutocreate').addEventListener('click', () => {
-                    this.acPendingFile = null;
-                    document.getElementById('acTrackTitle').value = '';
-                    document.getElementById('acArtistName').value = '';
-                    document.getElementById('acYoutubeUrlInput').value = '';
-                    document.getElementById('acAudioFileInput').value = '';
-                    document.getElementById('acFileStatus').textContent = 'No file selected';
-                    document.getElementById('acStatusBox').textContent = 'READY TO ANALYZE';
-                    const modal = document.getElementById('autocreateModal');
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                });
-
-                document.getElementById('btnCloseAutocreateModal').addEventListener('click', () => {
-                    const modal = document.getElementById('autocreateModal');
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                });
-
-                document.getElementById('acAudioFileInput').addEventListener('change', (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    this.acPendingFile = file;
-                    document.getElementById('acFileStatus').textContent = file.name;
-                    document.getElementById('acYoutubeUrlInput').value = '';
-
-                    const baseName = file.name.replace(/\.[^/.]+$/, '');
-                    if (!document.getElementById('acTrackTitle').value.trim()) {
-                        if (baseName.includes(' - ')) {
-                            const parts = baseName.split(' - ');
-                            if (!document.getElementById('acArtistName').value.trim()) {
-                                document.getElementById('acArtistName').value = parts[0].trim();
-                            }
-                            document.getElementById('acTrackTitle').value = parts.slice(1).join(' - ').trim().toUpperCase();
-                        } else {
-                            document.getElementById('acTrackTitle').value = baseName.toUpperCase();
-                        }
-                    }
-                });
-
-                document.getElementById('btnRunAutocreate').addEventListener('click', () => {
-                    this.runAutocreateGenerator();
-                });
-
-                // Add Checkpoint at current scrubber time
-                document.getElementById('btnEditorCheckpoint').addEventListener('click', () => {
-                    const ratio = Number((this.currentTime / this.level.duration).toFixed(3));
-                    if (ratio > 0.02 && ratio < 0.98) {
-                        this.level.checkpoints.push(ratio);
-                        this.level.checkpoints.sort((a, b) => a - b);
-                        this.game.showToast(`CHECKPOINT ADDED AT ${Math.floor(ratio * 100)}%`);
-                    }
-                });
-
-                // Spawn built-in obstacle shapes
-                document.querySelectorAll('.ed-spawn-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        this.spawnObject(btn.dataset.spawnType, null);
-                    });
-                });
-
-                // Playback controls
-                document.getElementById('btnEdPlayPause').addEventListener('click', () => {
-                    this.togglePlayPreview();
-                });
-                document.getElementById('btnEdStop').addEventListener('click', () => {
-                    this.isPlaying = false;
-                    this.currentTime = 0;
-                    this.game.synth.setMode('SILENT');
-                    document.getElementById('btnEdPlayPause').textContent = '▶ PREVIEW';
-                });
-
-                // Snap toggle, Clone, Delete
-                document.getElementById('btnEdToggleSnap').addEventListener('click', () => {
-                    this.snapToBeat = !this.snapToBeat;
-                    document.getElementById('btnEdToggleSnap').textContent = this.snapToBeat ? 'SNAP: ON' : 'SNAP: OFF';
-                    document.getElementById('edSnapStatus').textContent = this.snapToBeat ? 'BEAT' : 'FREE';
-                });
-
-                document.getElementById('btnEdDuplicateObj').addEventListener('click', () => {
-                    this.duplicateSelectedObject();
-                });
-
-                document.getElementById('btnEdDeleteObj').addEventListener('click', () => {
-                    this.deleteSelectedObject();
-                });
-
-                // Add Layer
-                document.getElementById('btnEdAddLayer').addEventListener('click', () => {
-                    this.addLayer();
-                });
-
-                // Timeline Zoom
-                document.getElementById('edTimelineZoom').addEventListener('input', (e) => {
-                    this.pixelsPerSecond = parseInt(e.target.value, 10);
-                    this.resizeCanvases();
-                });
-
-                // Keyframe buttons
-                document.getElementById('btnEdAddKeyframe').addEventListener('click', () => {
-                    this.captureKeyframeAtCurrentTime();
-                });
-                document.getElementById('btnEdDelKeyframe').addEventListener('click', () => {
-                    const obj = this.getSelectedObject();
-                    if (!obj || obj.keyframes.length <= 1) return;
-                    obj.keyframes = obj.keyframes.filter(k => Math.abs(k.time - this.currentTime) > 0.12);
-                    if (obj.keyframes.length === 0) {
-                        obj.keyframes.push({ time: 0, x: 50, y: 50, scale: 1, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' });
-                    }
-                    this.game.showToast('KEYFRAME REMOVED');
-                });
-
-                // Inspector Property Inputs
-                const bindProp = (id, prop, isFloat = true) => {
-                    document.getElementById(id).addEventListener('input', (e) => {
-                        const obj = this.getSelectedObject();
-                        if (!obj) return;
-                        const val = isFloat ? parseFloat(e.target.value) : e.target.value;
-                        if (isFloat && Number.isNaN(val)) return;
-                        this.upsertKeyframeProperty(obj, prop, val);
-                    });
-                };
-                bindProp('edPropX', 'x', true);
-                bindProp('edPropY', 'y', true);
-                bindProp('edPropScale', 'scale', true);
-                bindProp('edPropRot', 'rotation', true);
-                bindProp('edPropOpacity', 'opacity', true);
-                bindProp('edPropEasing', 'easing', false);
-                bindProp('edPropHazard', 'hazard', false);
-
-                document.getElementById('edPropHue').addEventListener('input', (e) => {
-                    const obj = this.getSelectedObject();
-                    if (!obj) return;
-                    obj.hue = parseInt(e.target.value, 10) || 45;
-                });
-
-                document.getElementById('edPropWarnTime').addEventListener('input', (e) => {
-                    const obj = this.getSelectedObject();
-                    if (!obj) return;
-                    const val = parseFloat(e.target.value);
-                    if (Number.isNaN(val)) return;
-                    obj.warnDuration = Math.max(0, Math.min(5, Number(val.toFixed(2))));
-                });
-
-                // Export JSON
-                document.getElementById('btnEditorExportJson').addEventListener('click', () => {
-                    const payload = this.exportLevelObject();
-                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `${payload.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.json`;
-                    a.click();
-                    URL.revokeObjectURL(url);
-                    this.game.showToast('EXPORTED LEVEL TO JSON!');
-                });
-
-                // Load JSON into Editor
-                document.getElementById('edImportJsonInput').addEventListener('change', (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        try {
-                            const data = JSON.parse(reader.result);
-                            this.loadLevelObject(data);
-                            this.game.showToast(`LOADED "${this.level.title}" INTO EDITOR`);
-                        } catch (err) {
-                            this.game.showToast('INVALID JSON LEVEL FILE');
-                        }
-                    };
-                    reader.readAsText(file);
-                });
-
-                // Playtest Level directly
-                document.getElementById('btnEditorPlaytest').addEventListener('click', () => {
-                    this.isPlaying = false;
-                    const compiled = this.exportLevelObject();
-                    this.game.registerCustomTrack(compiled, false);
-                    this.game.beginTrackSequence(compiled, false);
-                });
-
-                // Stage Canvas Dragging
+                // Stage Canvas Dragging (Move, Corner Scale Handles, Outer Rotation Ring)
                 this.stageCanvas.addEventListener('pointerdown', (e) => {
                     const rect = this.stageCanvas.getBoundingClientRect();
                     const mx = e.clientX - rect.left;
                     const my = e.clientY - rect.top;
+
+                    // First check transform gizmo handles on the currently selected object
+                    if (this.selectedObjId) {
+                        const selObj = this.getSelectedObject();
+                        if (selObj) {
+                            const layer = this.level.layers.find(l => l.id === selObj.layerId);
+                            if (!layer || (layer.visible && !layer.locked)) {
+                                const gizmoHit = this.hitTestGizmo(selObj, mx, my);
+                                if (gizmoHit) {
+                                    const st = this.evaluateObjectAtTime(selObj, this.currentTime) || selObj.keyframes[0];
+                                    const ox = (st.x / 100) * this.stageCanvas.width;
+                                    const oy = (st.y / 100) * this.stageCanvas.height;
+                                    this.draggingObj = true;
+                                    this.transformMode = gizmoHit.mode;
+                                    this.transformStart = {
+                                        ox,
+                                        oy,
+                                        startDist: Math.max(10, Math.hypot(mx - ox, my - oy)),
+                                        startScale: st.scale,
+                                        startPointerAngle: Math.atan2(my - oy, mx - ox),
+                                        startRotation: st.rotation
+                                    };
+                                    this.updateInspector();
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
                     const hit = this.hitTestStage(mx, my);
                     if (hit) {
                         this.selectedObjId = hit.id;
                         this.draggingObj = true;
+                        this.transformMode = 'move';
+                        this.transformStart = null;
                         this.updateInspector();
                     } else {
                         this.selectedObjId = null;
+                        this.transformMode = null;
                         this.updateInspector();
                     }
                 });
@@ -2613,14 +2364,52 @@
                 window.addEventListener('pointermove', (e) => {
                     if (this.draggingObj && this.selectedObjId && this.game.state === 'EDITOR') {
                         const rect = this.stageCanvas.getBoundingClientRect();
-                        const nx = Math.max(-10, Math.min(110, ((e.clientX - rect.left) / rect.width) * 100));
-                        const ny = Math.max(-10, Math.min(110, ((e.clientY - rect.top) / rect.height) * 100));
+                        const mx = e.clientX - rect.left;
+                        const my = e.clientY - rect.top;
                         const obj = this.getSelectedObject();
                         if (obj) {
-                            this.upsertKeyframeProperty(obj, 'x', Math.round(nx));
-                            this.upsertKeyframeProperty(obj, 'y', Math.round(ny));
+                            if (this.transformMode === 'scale' && this.transformStart) {
+                                const curDist = Math.max(6, Math.hypot(mx - this.transformStart.ox, my - this.transformStart.oy));
+                                const ratio = curDist / this.transformStart.startDist;
+                                const nextScale = Math.max(0.2, Math.min(8, Number((this.transformStart.startScale * ratio).toFixed(2))));
+                                this.upsertKeyframeProperty(obj, 'scale', nextScale);
+                            } else if (this.transformMode === 'rotate' && this.transformStart) {
+                                const curAng = Math.atan2(my - this.transformStart.oy, mx - this.transformStart.ox);
+                                const deltaDeg = ((curAng - this.transformStart.startPointerAngle) * 180) / Math.PI;
+                                let nextRot = Math.round(this.transformStart.startRotation + deltaDeg);
+                                if (e.shiftKey) {
+                                    nextRot = Math.round(nextRot / 15) * 15;
+                                }
+                                this.upsertKeyframeProperty(obj, 'rotation', nextRot);
+                            } else {
+                                const nx = Math.max(-10, Math.min(110, (mx / rect.width) * 100));
+                                const ny = Math.max(-10, Math.min(110, (my / rect.height) * 100));
+                                this.upsertKeyframeProperty(obj, 'x', Math.round(nx));
+                                this.upsertKeyframeProperty(obj, 'y', Math.round(ny));
+                            }
                             this.updateInspector();
                         }
+                    } else if (!this.draggingObj && this.game.state === 'EDITOR') {
+                        const rect = this.stageCanvas.getBoundingClientRect();
+                        const mx = e.clientX - rect.left;
+                        const my = e.clientY - rect.top;
+                        const selObj = this.getSelectedObject();
+                        const gizmo = selObj ? this.hitTestGizmo(selObj, mx, my) : null;
+                        if (gizmo?.mode === 'scale') {
+                            this.stageCanvas.style.cursor = 'nwse-resize';
+                        } else if (gizmo?.mode === 'rotate') {
+                            this.stageCanvas.style.cursor = 'grab';
+                        } else if (this.hitTestStage(mx, my)) {
+                            this.stageCanvas.style.cursor = 'move';
+                        } else {
+                            this.stageCanvas.style.cursor = 'crosshair';
+                        }
+                    }
+                    if (this.timelineEdgeDrag && this.game.state === 'EDITOR') {
+                        this.dragTimelineEdgeFromPointer(e);
+                    }
+                    if (this.timelineBodyDrag && this.game.state === 'EDITOR') {
+                        this.dragTimelineBodyFromPointer(e);
                     }
                     if (this.scrubbingTimeline && this.game.state === 'EDITOR') {
                         this.scrubFromPointer(e);
@@ -2632,21 +2421,52 @@
 
                 window.addEventListener('pointerup', () => {
                     this.draggingObj = false;
+                    this.transformMode = null;
+                    this.transformStart = null;
                     this.scrubbingTimeline = false;
                     this.draggingCheckpointIdx = -1;
+                    this.timelineEdgeDrag = null;
+                    this.timelineBodyDrag = null;
                 });
 
-                // Timeline Scrubber & Draggable Checkpoints
+                // Timeline Scrubber, Edge Resizing & Draggable Checkpoints
                 this.tlCanvas.addEventListener('pointerdown', (e) => {
                     const rect = this.tlCanvas.getBoundingClientRect();
                     const x = Math.max(0, e.clientX - rect.left);
+                    const y = Math.max(0, e.clientY - rect.top);
+
+                    const edgeHit = this.findTimelineObjectEdgeAt(x, y);
+                    if (edgeHit) {
+                        this.selectedObjId = edgeHit.obj.id;
+                        this.selectedLayerId = edgeHit.obj.layerId;
+                        this.timelineEdgeDrag = { objId: edgeHit.obj.id, edge: edgeHit.edge };
+                        this.renderLayerList();
+                        this.updateInspector();
+                        return;
+                    }
+
+                    const bodyHit = this.findTimelineObjectAt(x, y);
+                    if (bodyHit) {
+                        this.selectedObjId = bodyHit.id;
+                        this.selectedLayerId = bodyHit.layerId;
+                        const kfs = [...bodyHit.keyframes].sort((a, b) => a.time - b.time);
+                        const origStartTime = kfs.length > 0 ? kfs[0].time : 0;
+                        const origEndTime = kfs.length > 0 ? kfs[kfs.length - 1].time : origStartTime;
+                        const pointerTime = x / this.pixelsPerSecond;
+                        this.timelineBodyDrag = {
+                            objId: bodyHit.id,
+                            grabOffsetTime: pointerTime - origStartTime,
+                            origStartTime,
+                            span: Math.max(0, origEndTime - origStartTime),
+                            origKeyframes: kfs.map(k => ({ ...k }))
+                        };
+                        this.renderLayerList();
+                        this.updateInspector();
+                        return;
+                    }
+
                     const cpIdx = this.findCheckpointAtX(x);
                     if (cpIdx >= 0) {
-                        if (e.button === 2) {
-                            this.level.checkpoints.splice(cpIdx, 1);
-                            this.game.showToast('CHECKPOINT REMOVED');
-                            return;
-                        }
                         this.draggingCheckpointIdx = cpIdx;
                         return;
                     }
@@ -2654,17 +2474,17 @@
                     this.scrubFromPointer(e);
                 });
 
-                this.tlCanvas.addEventListener('contextmenu', (e) => {
-                    e.preventDefault();
-                });
-
-                this.tlCanvas.addEventListener('dblclick', (e) => {
+                this.tlCanvas.addEventListener('pointermove', (e) => {
+                    if (this.timelineEdgeDrag || this.timelineBodyDrag || this.scrubbingTimeline || this.draggingCheckpointIdx >= 0) return;
                     const rect = this.tlCanvas.getBoundingClientRect();
                     const x = Math.max(0, e.clientX - rect.left);
-                    const cpIdx = this.findCheckpointAtX(x);
-                    if (cpIdx >= 0) {
-                        this.level.checkpoints.splice(cpIdx, 1);
-                        this.game.showToast('CHECKPOINT REMOVED');
+                    const y = Math.max(0, e.clientY - rect.top);
+                    if (this.findTimelineObjectEdgeAt(x, y) || this.findCheckpointAtX(x) >= 0) {
+                        this.tlCanvas.style.cursor = 'ew-resize';
+                    } else if (this.findTimelineObjectAt(x, y)) {
+                        this.tlCanvas.style.cursor = 'grab';
+                    } else {
+                        this.tlCanvas.style.cursor = 'pointer';
                     }
                 });
 
@@ -2746,6 +2566,240 @@
                     document.getElementById('pixelEditorModal').classList.add('hidden');
                     document.getElementById('pixelEditorModal').classList.remove('flex');
                 });
+
+                this.bindEditorToolbarAndInspectorEvents();
+            }
+
+            bindEditorToolbarAndInspectorEvents() {
+                // Exit Editor back to Menu
+                document.getElementById('btnEditorExit').addEventListener('click', () => {
+                    this.isPlaying = false;
+                    this.game.synth.setMode('MENU');
+                    this.game.state = 'MENU';
+                    this.game.showScreen('menuScreen', 'flex');
+                });
+
+                // Obstacle Palette Spawn Buttons
+                document.querySelectorAll('.ed-spawn-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const type = btn.dataset.spawnType;
+                        if (type) this.spawnObject(type);
+                    });
+                });
+
+                // Stage Action Buttons (Snap, Clone, Delete)
+                document.getElementById('btnEdToggleSnap').addEventListener('click', () => {
+                    this.snapToBeat = !this.snapToBeat;
+                    document.getElementById('btnEdToggleSnap').textContent = this.snapToBeat ? 'SNAP: ON' : 'SNAP: OFF';
+                    const snapStatus = document.getElementById('edSnapStatus');
+                    if (snapStatus) snapStatus.textContent = this.snapToBeat ? 'BEAT' : 'FREE';
+                });
+                document.getElementById('btnEdDuplicateObj').addEventListener('click', () => this.duplicateSelectedObject());
+                document.getElementById('btnEdDeleteObj').addEventListener('click', () => this.deleteSelectedObject());
+
+                // Timeline Playback & Layer Buttons
+                document.getElementById('btnEdPlayPause').addEventListener('click', () => this.togglePlayPreview());
+                document.getElementById('btnEdStop').addEventListener('click', () => {
+                    this.isPlaying = false;
+                    this.currentTime = 0;
+                    document.getElementById('btnEdPlayPause').textContent = '▶ PREVIEW';
+                    this.game.synth.setMode('SILENT');
+                    this.updateInspector();
+                });
+                document.getElementById('btnEdAddLayer').addEventListener('click', () => this.addLayer());
+                document.getElementById('edTimelineZoom').addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(val)) {
+                        this.pixelsPerSecond = Math.max(20, Math.min(200, val));
+                        this.resizeCanvases();
+                    }
+                });
+
+                const textPropEl = document.getElementById('edPropText');
+                if (textPropEl) {
+                    textPropEl.addEventListener('input', (e) => {
+                        const obj = this.getSelectedObject();
+                        if (!obj) return;
+                        obj.text = e.target.value;
+                    });
+                }
+
+                // Checkpoint Button
+                document.getElementById('btnEditorCheckpoint').addEventListener('click', () => {
+                    const ratio = Math.max(0.02, Math.min(0.98, Number((this.currentTime / this.level.duration).toFixed(3))));
+                    if (!this.level.checkpoints.some(c => Math.abs(c - ratio) < 0.015)) {
+                        this.level.checkpoints.push(ratio);
+                        this.level.checkpoints.sort((a, b) => a - b);
+                        this.game.showToast(`CHECKPOINT ADDED AT ${this.currentTime.toFixed(2)}s`);
+                    } else {
+                        this.game.showToast('CHECKPOINT ALREADY EXISTS HERE');
+                    }
+                });
+
+                // Inspector Property Inputs
+                const bindProp = (id, prop, parser = (v) => Number(v)) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.addEventListener('input', (e) => {
+                        const obj = this.getSelectedObject();
+                        if (!obj) return;
+                        const val = parser(e.target.value);
+                        if (prop === 'hue') {
+                            obj.hue = Math.max(0, Math.min(360, val));
+                        } else if (prop === 'warnDuration') {
+                            obj.warnDuration = Math.max(0, Math.min(5, val));
+                        } else if (!Number.isNaN(val) || typeof val === 'string') {
+                            this.upsertKeyframeProperty(obj, prop, val);
+                        }
+                    });
+                };
+                bindProp('edPropX', 'x', (v) => Math.max(-20, Math.min(120, Number(v))));
+                bindProp('edPropY', 'y', (v) => Math.max(-20, Math.min(120, Number(v))));
+                bindProp('edPropScale', 'scale', (v) => Math.max(0.2, Math.min(8, Number(v))));
+                bindProp('edPropRot', 'rotation', (v) => Number(v));
+                bindProp('edPropOpacity', 'opacity', (v) => Math.max(0, Math.min(1, Number(v))));
+                bindProp('edPropHue', 'hue', (v) => Number(v));
+                bindProp('edPropEasing', 'easing', (v) => String(v));
+                bindProp('edPropHazard', 'hazard', (v) => String(v));
+                bindProp('edPropWarnTime', 'warnDuration', (v) => Number(v));
+
+                // Keyframe Add / Delete Buttons
+                document.getElementById('btnEdAddKeyframe').addEventListener('click', () => {
+                    this.captureKeyframeAtCurrentTime();
+                });
+                document.getElementById('btnEdDelKeyframe').addEventListener('click', () => {
+                    const obj = this.getSelectedObject();
+                    if (!obj || obj.keyframes.length <= 1) {
+                        this.game.showToast('CANNOT DELETE ONLY KEYFRAME');
+                        return;
+                    }
+                    const t = Number(this.currentTime.toFixed(2));
+                    const idx = obj.keyframes.findIndex(k => Math.abs(k.time - t) < 0.08);
+                    if (idx >= 0) {
+                        obj.keyframes.splice(idx, 1);
+                        this.updateInspector();
+                        this.game.showToast('DELETED KEYFRAME');
+                    } else {
+                        this.game.showToast('NO KEYFRAME AT PLAYHEAD');
+                    }
+                });
+
+                // Custom Audio File Upload
+                document.getElementById('edAudioFileInput').addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = async () => {
+                        this.level.customAudioDataUrl = reader.result;
+                        this.level.youtubeVideoId = null;
+                        const dur = await this.getAudioFileDuration(reader.result);
+                        if (dur) {
+                            this.level.duration = dur;
+                            const durInput = document.getElementById('edTrackDuration');
+                            if (durInput && dur > Number(durInput.max || 300)) durInput.max = String(dur);
+                        }
+                        this.syncHeaderInputsFromLevel();
+                        this.resizeCanvases();
+                        this.game.showToast(`LOADED AUDIO: ${file.name.toUpperCase()}`);
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                // YouTube Soundtrack Modal
+                document.getElementById('btnEditorOnlineAudio').addEventListener('click', () => {
+                    const modal = document.getElementById('onlineAudioModal');
+                    document.getElementById('edYoutubeUrlInput').value = this.level.youtubeVideoId || '';
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+                document.getElementById('btnCloseOnlineAudioModal').addEventListener('click', () => {
+                    const modal = document.getElementById('onlineAudioModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                });
+                document.getElementById('btnSaveYoutubeUrl').addEventListener('click', () => {
+                    const raw = document.getElementById('edYoutubeUrlInput').value.trim();
+                    const vid = BeatwaveSynth.extractYouTubeVideoId(raw);
+                    if (!vid) {
+                        this.game.showToast('ENTER A VALID YOUTUBE LINK OR VIDEO ID');
+                        return;
+                    }
+                    this.level.youtubeVideoId = vid;
+                    this.level.customAudioDataUrl = null;
+                    this.syncHeaderInputsFromLevel();
+                    const modal = document.getElementById('onlineAudioModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    this.game.showToast(`LINKED YOUTUBE VIDEO (${vid})`);
+                });
+                document.getElementById('btnClearOnlineAudio').addEventListener('click', () => {
+                    this.level.youtubeVideoId = null;
+                    this.level.customAudioDataUrl = null;
+                    document.getElementById('edYoutubeUrlInput').value = '';
+                    this.syncHeaderInputsFromLevel();
+                    const modal = document.getElementById('onlineAudioModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    this.game.showToast('CLEARED CUSTOM AUDIO');
+                });
+
+                // AI Autocreate Modal
+                document.getElementById('btnEditorAutocreate').addEventListener('click', () => {
+                    const modal = document.getElementById('autocreateModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+                document.getElementById('btnCloseAutocreateModal').addEventListener('click', () => {
+                    const modal = document.getElementById('autocreateModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                });
+                document.getElementById('acAudioFileInput').addEventListener('change', (e) => {
+                    const file = e.target.files?.[0] || null;
+                    this.acPendingFile = file;
+                    document.getElementById('acFileStatus').textContent = file ? file.name : 'No file selected';
+                });
+                document.getElementById('btnRunAutocreate').addEventListener('click', () => {
+                    this.runAutocreateGenerator();
+                });
+
+                // Load / Export JSON & Playtest
+                document.getElementById('edImportJsonInput').addEventListener('change', (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const data = JSON.parse(reader.result);
+                            this.loadLevelObject(data);
+                            this.game.showToast(`LOADED "${this.level.title}" INTO EDITOR`);
+                        } catch (err) {
+                            this.game.showToast('INVALID JSON LEVEL FILE');
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                document.getElementById('btnEditorExportJson').addEventListener('click', () => {
+                    const exported = this.exportLevelObject();
+                    this.game.registerCustomTrack(exported, true);
+                    const blob = new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(exported.title || 'custom_level').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.game.showToast(`EXPORTED "${exported.title}.JSON" & SAVED TO TRACKS!`);
+                });
+
+                document.getElementById('btnEditorPlaytest').addEventListener('click', () => {
+                    this.isPlaying = false;
+                    document.getElementById('btnEdPlayPause').textContent = '▶ PREVIEW';
+                    const trackObj = this.exportLevelObject();
+                    this.game.registerCustomTrack(trackObj, true);
+                    this.game.beginTrackSequence(trackObj, false);
+                });
             }
 
             addCustomSpriteAsset(name, dataUrl) {
@@ -2804,27 +2858,41 @@
             }
 
             spawnObject(type, spriteId = null) {
-                const layer = this.level.layers.find(l => l.id === this.selectedLayerId) || this.level.layers[0];
+                const isLyric = type === 'lyric_text';
+                let layer = isLyric
+                    ? this.level.layers.find(l => l.id === 'layer_lyrics' || l.name.toLowerCase().includes('lyric'))
+                    : this.level.layers.find(l => l.id === this.selectedLayerId);
+                if (!layer) layer = this.level.layers[0];
                 if (layer.locked) {
                     this.game.showToast('ACTIVE LAYER IS LOCKED');
                     return;
                 }
+                if (isLyric) {
+                    this.selectedLayerId = layer.id;
+                    this.renderLayerList();
+                }
                 const startT = Number(this.currentTime.toFixed(2));
+                const endT = Math.min(this.level.duration, Number((startT + (isLyric ? 2.5 : 2.0)).toFixed(2)));
+                const keyframes = [
+                    { time: startT, x: 50, y: isLyric ? 9 : 50, scale: 1, rotation: 0, opacity: isLyric ? 0.72 : 1, easing: 'linear', hazard: isLyric ? 'telegraph' : 'active' }
+                ];
+                if (endT > startT + 0.05) {
+                    keyframes.push({ time: endT, x: 50, y: isLyric ? 9 : 50, scale: 1, rotation: 0, opacity: isLyric ? 0.72 : 1, easing: 'linear', hazard: isLyric ? 'telegraph' : 'active' });
+                }
                 const obj = {
                     id: 'obj_' + Math.random().toString(36).slice(2, 8),
                     layerId: layer.id,
                     type,
                     spriteId,
-                    hue: this.game.settings.themeHue,
-                    warnDuration: 1.0,
-                    keyframes: [
-                        { time: startT, x: 50, y: 50, scale: 1, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' }
-                    ]
+                    text: isLyric ? 'FEEL THE SYNTHWAVE PULSE' : '',
+                    hue: isLyric ? 190 : this.game.settings.themeHue,
+                    warnDuration: isLyric ? 0 : 1.0,
+                    keyframes
                 };
                 this.level.objects.push(obj);
                 this.selectedObjId = obj.id;
                 this.updateInspector();
-                this.game.showToast(`ADDED ${type.toUpperCase()} (1.0s WARNING INDICATOR)`);
+                this.game.showToast(isLyric ? 'ADDED TOP-LOCKED LYRIC CAPTION' : `ADDED ${type.toUpperCase()} (1.0s WARNING INDICATOR)`);
             }
 
             copySelectedObject() {
@@ -2937,6 +3005,129 @@
                 return -1;
             }
 
+            findTimelineObjectAt(x, y) {
+                const pps = this.pixelsPerSecond;
+                for (let lIdx = 0; lIdx < this.level.layers.length; lIdx++) {
+                    const layer = this.level.layers[lIdx];
+                    if (layer.locked) continue;
+                    const yTop = 26 + lIdx * 34;
+                    if (y < yTop + 4 || y > yTop + 28) continue;
+
+                    const objs = this.level.objects.filter(o => o.layerId === layer.id);
+                    for (let i = objs.length - 1; i >= 0; i--) {
+                        const obj = objs[i];
+                        const kfs = [...obj.keyframes].sort((a, b) => a.time - b.time);
+                        if (kfs.length === 0) continue;
+                        const x1 = kfs[0].time * pps;
+                        const x2 = Math.max(x1 + 14, kfs[kfs.length - 1].time * pps);
+
+                        if (x >= x1 - 4 && x <= x2 + 4) {
+                            return obj;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            findTimelineObjectEdgeAt(x, y) {
+                const pps = this.pixelsPerSecond;
+                for (let lIdx = 0; lIdx < this.level.layers.length; lIdx++) {
+                    const layer = this.level.layers[lIdx];
+                    if (layer.locked) continue;
+                    const yTop = 26 + lIdx * 34;
+                    if (y < yTop + 4 || y > yTop + 28) continue;
+
+                    const objs = this.level.objects.filter(o => o.layerId === layer.id);
+                    for (let i = objs.length - 1; i >= 0; i--) {
+                        const obj = objs[i];
+                        const kfs = [...obj.keyframes].sort((a, b) => a.time - b.time);
+                        if (kfs.length === 0) continue;
+                        const x1 = kfs[0].time * pps;
+                        const x2 = Math.max(x1 + 14, kfs[kfs.length - 1].time * pps);
+
+                        if (Math.abs(x - x2) <= 7) {
+                            return { obj, edge: 'end' };
+                        }
+                        if (Math.abs(x - x1) <= 7) {
+                            return { obj, edge: 'start' };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            dragTimelineEdgeFromPointer(e) {
+                if (!this.timelineEdgeDrag) return;
+                const obj = this.level.objects.find(o => o.id === this.timelineEdgeDrag.objId);
+                if (!obj || obj.keyframes.length === 0) return;
+
+                const rect = this.tlCanvas.getBoundingClientRect();
+                const x = Math.max(0, e.clientX - rect.left);
+                let t = x / this.pixelsPerSecond;
+                if (this.snapToBeat) {
+                    const beatDur = 60 / this.level.bpm;
+                    t = Math.round(t / (beatDur / 2)) * (beatDur / 2);
+                }
+                t = Math.max(0, Math.min(this.level.duration, Number(t.toFixed(2))));
+
+                obj.keyframes.sort((a, b) => a.time - b.time);
+                if (obj.keyframes.length === 1) {
+                    const base = { ...obj.keyframes[0] };
+                    if (this.timelineEdgeDrag.edge === 'end') {
+                        const endT = Math.max(Number((base.time + 0.1).toFixed(2)), t);
+                        obj.keyframes.push({ ...base, time: Math.min(this.level.duration, endT) });
+                    } else {
+                        const origEnd = Math.min(this.level.duration, Number((base.time + 0.25).toFixed(2)));
+                        base.time = Math.min(Number((origEnd - 0.1).toFixed(2)), t);
+                        obj.keyframes[0] = base;
+                        obj.keyframes.push({ ...base, time: origEnd });
+                    }
+                } else if (this.timelineEdgeDrag.edge === 'start') {
+                    const secondT = obj.keyframes[1].time;
+                    obj.keyframes[0].time = Math.min(Number((secondT - 0.05).toFixed(2)), t);
+                } else {
+                    const prevT = obj.keyframes[obj.keyframes.length - 2].time;
+                    obj.keyframes[obj.keyframes.length - 1].time = Math.max(Number((prevT + 0.05).toFixed(2)), t);
+                }
+                this.updateInspector();
+            }
+
+            dragTimelineBodyFromPointer(e) {
+                if (!this.timelineBodyDrag) return;
+                const obj = this.level.objects.find(o => o.id === this.timelineBodyDrag.objId);
+                if (!obj || this.timelineBodyDrag.origKeyframes.length === 0) return;
+
+                const rect = this.tlCanvas.getBoundingClientRect();
+                const x = Math.max(0, e.clientX - rect.left);
+                const y = Math.max(0, e.clientY - rect.top);
+
+                // Move vertically across unlocked layers when dragged onto another layer row
+                if (y >= 26) {
+                    const targetLayerIdx = Math.floor((y - 26) / 34);
+                    const targetLayer = this.level.layers[targetLayerIdx];
+                    if (targetLayer && !targetLayer.locked && targetLayer.id !== obj.layerId) {
+                        obj.layerId = targetLayer.id;
+                        this.selectedLayerId = targetLayer.id;
+                        this.renderLayerList();
+                    }
+                }
+
+                let newStart = (x / this.pixelsPerSecond) - this.timelineBodyDrag.grabOffsetTime;
+                if (this.snapToBeat) {
+                    const beatDur = 60 / this.level.bpm;
+                    newStart = Math.round(newStart / (beatDur / 2)) * (beatDur / 2);
+                }
+                const maxStart = Math.max(0, this.level.duration - this.timelineBodyDrag.span);
+                newStart = Math.max(0, Math.min(maxStart, Number(newStart.toFixed(2))));
+                const delta = newStart - this.timelineBodyDrag.origStartTime;
+
+                obj.keyframes = this.timelineBodyDrag.origKeyframes.map(k => ({
+                    ...k,
+                    time: Math.max(0, Math.min(this.level.duration, Number((k.time + delta).toFixed(2))))
+                }));
+                this.updateInspector();
+            }
+
             dragCheckpointFromPointer(e) {
                 if (this.draggingCheckpointIdx < 0) return;
                 const rect = this.tlCanvas.getBoundingClientRect();
@@ -2960,6 +3151,7 @@
                 if (kfs.length === 0) return null;
 
                 const first = kfs[0];
+                const last = kfs[kfs.length - 1];
                 const warnDur = typeof obj.warnDuration === 'number' ? Math.max(0, obj.warnDuration) : 1.0;
                 const spawnsInsideArena = first.x >= 2 && first.x <= 98 && first.y >= 2 && first.y <= 98;
 
@@ -2980,8 +3172,16 @@
                     return null;
                 }
 
-                if (kfs.length === 1 || t <= first.time) return { ...first };
-                if (t >= kfs[kfs.length - 1].time) return { ...kfs[kfs.length - 1] };
+                // Literally destroy/despawn the obstacle once its timeline object stops
+                const endEpsilon = 0.0001;
+                if (kfs.length === 1) {
+                    if (t > first.time + endEpsilon) return null;
+                    return { ...first };
+                }
+                if (t > last.time + endEpsilon) {
+                    return null;
+                }
+                if (t <= first.time) return { ...first };
 
                 for (let i = 0; i < kfs.length - 1; i++) {
                     const a = kfs[i];
@@ -3005,15 +3205,17 @@
                         };
                     }
                 }
-                return { ...kfs[0] };
+                return null;
             }
 
             upsertKeyframeProperty(obj, prop, value) {
                 const t = Number(this.currentTime.toFixed(2));
                 let kf = obj.keyframes.find(k => Math.abs(k.time - t) < 0.08);
                 if (!kf) {
-                    const interp = this.evaluateObjectAtTime(obj, t) || { ...obj.keyframes[0] };
-                    kf = { ...interp, time: t };
+                    const kfs = [...obj.keyframes].sort((a, b) => a.time - b.time);
+                    const interp = this.evaluateObjectAtTime(obj, t)
+                        || (t < kfs[0].time ? { ...kfs[0] } : { ...kfs[kfs.length - 1] });
+                    kf = { ...interp, time: t, isWarningIndicator: false };
                     obj.keyframes.push(kf);
                     obj.keyframes.sort((a, b) => a.time - b.time);
                 }
@@ -3048,17 +3250,31 @@
                 form.classList.add('flex');
 
                 const state = this.evaluateObjectAtTime(obj, this.currentTime) || obj.keyframes[0];
-                document.getElementById('edInspName').textContent = obj.type.toUpperCase();
+                document.getElementById('edInspName').textContent = obj.type === 'lyric_text' ? 'LYRIC TEXT' : obj.type.toUpperCase();
                 document.getElementById('edInspTime').textContent = `t = ${this.currentTime.toFixed(2)}s`;
-                document.getElementById('edPropX').value = Math.round(state.x);
-                document.getElementById('edPropY').value = Math.round(state.y);
-                document.getElementById('edPropScale').value = Number(state.scale.toFixed(2));
-                document.getElementById('edPropRot').value = Math.round(state.rotation);
-                document.getElementById('edPropOpacity').value = Number(state.opacity.toFixed(2));
-                document.getElementById('edPropHue').value = obj.hue ?? 45;
-                document.getElementById('edPropEasing').value = state.easing || 'linear';
-                document.getElementById('edPropHazard').value = state.hazard || 'active';
-                document.getElementById('edPropWarnTime').value = typeof obj.warnDuration === 'number' ? obj.warnDuration : 1.0;
+                const textWrap = document.getElementById('edPropTextWrap');
+                const textInput = document.getElementById('edPropText');
+                if (textWrap && textInput) {
+                    if (obj.type === 'lyric_text') {
+                        textWrap.classList.remove('hidden');
+                        textInput.value = obj.text ?? '';
+                    } else {
+                        textWrap.classList.add('hidden');
+                    }
+                }
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val;
+                };
+                setVal('edPropX', Math.round(state.x));
+                setVal('edPropY', Math.round(state.y));
+                setVal('edPropScale', Number(state.scale.toFixed(2)));
+                setVal('edPropRot', Math.round(state.rotation));
+                setVal('edPropOpacity', Number(state.opacity.toFixed(2)));
+                setVal('edPropHue', obj.hue ?? 45);
+                setVal('edPropEasing', state.easing || 'linear');
+                setVal('edPropHazard', state.hazard || 'active');
+                setVal('edPropWarnTime', typeof obj.warnDuration === 'number' ? obj.warnDuration : 1.0);
             }
 
             renderLayerList() {
@@ -3100,13 +3316,84 @@
                 });
             }
 
+            createDefaultLevel() {
+                return {
+                    id: 'custom_' + Date.now(),
+                    title: 'CUSTOM FREQUENCY',
+                    author: 'Creator',
+                    bpm: 130,
+                    duration: 60,
+                    reward: 100,
+                    checkpoints: [0.33, 0.66],
+                    customAudioDataUrl: null,
+                    youtubeVideoId: null,
+                    customSprites: [],
+                    layers: [
+                        { id: 'layer_1', name: 'Layer 1', visible: true, locked: false },
+                        { id: 'layer_lyrics', name: 'Lyrics Layer', visible: true, locked: false }
+                    ],
+                    objects: []
+                };
+            }
+
+            open() {
+                if (!this.level.layers.some(l => l.id === 'layer_lyrics' || l.name.toLowerCase().includes('lyric'))) {
+                    this.level.layers.push({ id: 'layer_lyrics', name: 'Lyrics Layer', visible: true, locked: false });
+                }
+                this.isPlaying = false;
+                this.game.synth.setMode('SILENT');
+                const playBtn = document.getElementById('btnEdPlayPause');
+                if (playBtn) playBtn.textContent = '▶ PREVIEW';
+                this.syncHeaderInputsFromLevel();
+                this.renderLayerList();
+                this.renderCustomSpritePalette();
+                this.updateInspector();
+                requestAnimationFrame(() => this.resizeCanvases());
+            }
+
+            syncHeaderInputsFromLevel() {
+                document.getElementById('edTrackTitle').value = this.level.title || 'CUSTOM FREQUENCY';
+                document.getElementById('edTrackAuthor').value = this.level.author || 'Creator';
+                document.getElementById('edTrackBpm').value = this.level.bpm || 130;
+                document.getElementById('edTrackDuration').value = this.level.duration || 60;
+                document.getElementById('edTrackReward').value = this.level.reward ?? 100;
+
+                const badge = document.getElementById('edAudioBadge');
+                if (badge) {
+                    if (this.level.customAudioDataUrl) {
+                        badge.textContent = 'CUSTOM FILE AUDIO LOADED';
+                        badge.classList.remove('hidden');
+                    } else if (this.level.youtubeVideoId) {
+                        badge.textContent = `YOUTUBE LINKED (${this.level.youtubeVideoId})`;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+            }
+
+            resizeCanvases() {
+                if (this.stageCanvas && this.stageCanvas.parentElement) {
+                    const rect = this.stageCanvas.parentElement.getBoundingClientRect();
+                    this.stageCanvas.width = Math.max(300, Math.floor(rect.width));
+                    this.stageCanvas.height = Math.max(180, Math.floor(rect.height));
+                }
+                if (this.tlCanvas && this.tlCanvas.parentElement) {
+                    const scrollRect = this.tlCanvas.parentElement.getBoundingClientRect();
+                    const totalW = Math.max(scrollRect.width, Math.ceil(this.level.duration * this.pixelsPerSecond) + 80);
+                    const totalH = Math.max(scrollRect.height, 30 + this.level.layers.length * 34);
+                    this.tlCanvas.width = Math.max(300, Math.floor(totalW));
+                    this.tlCanvas.height = Math.max(110, Math.floor(totalH));
+                }
+            }
+
             togglePlayPreview() {
                 this.isPlaying = !this.isPlaying;
                 const btn = document.getElementById('btnEdPlayPause');
                 if (this.isPlaying) {
-                    btn.textContent = '⏸ PAUSE';
+                    btn.textContent = '❚❚ PAUSE';
                     this.game.synth.ensureContext();
-                    this.game.synth.setMode('EDITOR_PREVIEW', this.level, this.currentTime);
+                    this.game.synth.setMode('EDITOR_PREVIEW', this.exportLevelObject(), this.currentTime);
                 } else {
                     btn.textContent = '▶ PREVIEW';
                     this.game.synth.setMode('SILENT');
@@ -3121,8 +3408,57 @@
                     const beatDur = 60 / this.level.bpm;
                     t = Math.round(t / (beatDur / 2)) * (beatDur / 2);
                 }
-                this.currentTime = Math.max(0, Math.min(this.level.duration, t));
+                this.currentTime = Math.max(0, Math.min(this.level.duration, Number(t.toFixed(2))));
+                if (this.isPlaying) {
+                    this.game.synth.setMode('EDITOR_PREVIEW', this.exportLevelObject(), this.currentTime);
+                }
                 this.updateInspector();
+            }
+
+            getGizmoMetrics(obj, st) {
+                const w = this.stageCanvas.width;
+                const h = this.stageCanvas.height;
+                const ox = (st.x / 100) * w;
+                const oy = (st.y / 100) * h;
+                const halfBox = 24 * Math.max(0.35, st.scale);
+                const rotRad = ((st.rotation || 0) * Math.PI) / 180;
+                const cos = Math.cos(rotRad);
+                const sin = Math.sin(rotRad);
+
+                const localCorners = [
+                    { x: -halfBox, y: -halfBox },
+                    { x: halfBox, y: -halfBox },
+                    { x: halfBox, y: halfBox },
+                    { x: -halfBox, y: halfBox }
+                ];
+                const corners = localCorners.map(c => ({
+                    x: ox + c.x * cos - c.y * sin,
+                    y: oy + c.x * sin + c.y * cos
+                }));
+                const ringRadius = halfBox * Math.SQRT2 + 16;
+                return { ox, oy, halfBox, rotRad, corners, ringRadius };
+            }
+
+            hitTestGizmo(obj, mx, my) {
+                if (!obj) return null;
+                const st = this.evaluateObjectAtTime(obj, this.currentTime) || obj.keyframes[0];
+                if (!st) return null;
+                const g = this.getGizmoMetrics(obj, st);
+
+                // 1. Check 4 corner scale circles first
+                for (let i = 0; i < g.corners.length; i++) {
+                    if (Math.hypot(mx - g.corners[i].x, my - g.corners[i].y) <= 10) {
+                        return { mode: 'scale', cornerIndex: i };
+                    }
+                }
+
+                // 2. Check outer rotation ring band
+                const distFromCenter = Math.hypot(mx - g.ox, my - g.oy);
+                if (Math.abs(distFromCenter - g.ringRadius) <= 9) {
+                    return { mode: 'rotate' };
+                }
+
+                return null;
             }
 
             hitTestStage(mx, my) {
@@ -3329,6 +3665,33 @@
                     ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2;
                     ctx.strokeRect(-14, -14, 28, 28);
+                } else if (obj.type === 'lyric_text') {
+                    // Lock all lyric text captions horizontally centered at the top of the arena and slightly translucent
+                    ctx.restore();
+                    ctx.save();
+                    const arenaH = Math.max(180, Math.round(arenaW * (9 / 16)));
+                    const topLockedX = arenaW * 0.5;
+                    const topLockedY = Math.max(36, Math.min(64, arenaH * 0.085));
+                    ctx.translate(topLockedX, topLockedY);
+                    ctx.scale(st.scale, st.scale);
+                    ctx.globalAlpha = Math.max(0.25, Math.min(0.75, (st.opacity ?? 1) * 0.72));
+
+                    const caption = (obj.text || 'LYRIC LINE').toUpperCase();
+                    ctx.font = '900 22px Orbitron, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const tw = ctx.measureText(caption).width;
+                    ctx.fillStyle = 'rgba(6, 10, 18, 0.55)';
+                    ctx.beginPath();
+                    ctx.roundRect(-tw * 0.5 - 16, -19, tw + 32, 38, 12);
+                    ctx.fill();
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = col;
+                    ctx.shadowBlur = 10;
+                    ctx.fillText(caption, 0, 1);
                 } else if (obj.type === 'custom_sprite') {
                     const spr = (this.level.customSprites || []).find(s => s.id === obj.spriteId);
                     if (spr) {
@@ -3344,10 +3707,60 @@
 
                 if (isSelected) {
                     ctx.shadowBlur = 0;
+                    const halfBox = 24;
+
+                    // Outer Rotation Ring (drawn in local space, unscaled so line width stays crisp)
+                    ctx.save();
+                    ctx.scale(1 / Math.max(0.05, st.scale), 1 / Math.max(0.05, st.scale));
+                    const scaledHalf = halfBox * Math.max(0.35, st.scale);
+                    const ringR = scaledHalf * Math.SQRT2 + 16;
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Top rotation angle indicator tick & knob on the ring
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -scaledHalf);
+                    ctx.lineTo(0, -ringR);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.strokeStyle = '#09090b';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(0, -ringR, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Bounding Box
                     ctx.strokeStyle = '#22d3ee';
                     ctx.lineWidth = 2;
                     ctx.setLineDash([4, 4]);
-                    ctx.strokeRect(-24, -24, 48, 48);
+                    ctx.strokeRect(-scaledHalf, -scaledHalf, scaledHalf * 2, scaledHalf * 2);
+
+                    // 4 Corner Scale Circles
+                    ctx.setLineDash([]);
+                    const cornerPts = [
+                        [-scaledHalf, -scaledHalf],
+                        [scaledHalf, -scaledHalf],
+                        [scaledHalf, scaledHalf],
+                        [-scaledHalf, scaledHalf]
+                    ];
+                    cornerPts.forEach(([cx, cy]) => {
+                        ctx.fillStyle = '#22d3ee';
+                        ctx.strokeStyle = '#09090b';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                    ctx.restore();
                 }
                 ctx.restore();
             }
@@ -3426,6 +3839,11 @@
                         ctx.fillRect(x1, yTop + 6, x2 - x1, 20);
                         ctx.strokeRect(x1, yTop + 6, x2 - x1, 20);
 
+                        // Draggable Left (Spawn) & Right (Destroy) Edge Handles
+                        ctx.fillStyle = isSel ? '#ffffff' : 'rgba(253, 224, 71, 0.85)';
+                        ctx.fillRect(x1, yTop + 6, 3.5, 20);
+                        ctx.fillRect(x2 - 3.5, yTop + 6, 3.5, 20);
+
                         kfs.forEach(k => {
                             const kx = k.time * pps;
                             ctx.save();
@@ -3476,6 +3894,9 @@
                     ...data,
                     reward: Math.max(0, Math.min(250, Math.round(Number(data?.reward ?? 100))))
                 };
+                if (!this.level.layers.some(l => l.id === 'layer_lyrics' || l.name.toLowerCase().includes('lyric'))) {
+                    this.level.layers.push({ id: 'layer_lyrics', name: 'Lyrics Layer', visible: true, locked: false });
+                }
                 this.selectedLayerId = this.level.layers[0]?.id || 'layer_1';
                 this.selectedObjId = null;
                 this.currentTime = 0;
@@ -3814,7 +4235,8 @@
                 const layers = [
                     { id: 'layer_streams', name: 'Beat Streams', visible: true, locked: false },
                     { id: 'layer_lasers', name: 'Drop Lasers', visible: true, locked: false },
-                    { id: 'layer_pulses', name: 'Bass Pulses', visible: true, locked: false }
+                    { id: 'layer_pulses', name: 'Bass Pulses', visible: true, locked: false },
+                    { id: 'layer_lyrics', name: 'Lyrics Layer', visible: true, locked: false }
                 ];
 
                 const objects = [];
@@ -5606,30 +6028,40 @@
                     // Step 2: Once the banner has fully slid in (550ms), start the track gameplay & audio
                     this._introStartTrackTimer = setTimeout(() => {
                         wipe.classList.remove('slide-out-right');
-                        this.state = 'PLAYING';
-                        this.showScreen('gameplayHud', 'flex');
-                        document.getElementById('hudTrackName').textContent = track.title;
-                        document.getElementById('hudLivesBadge').textContent = this.isPartyMode ? 'PARTY CO-OP' : `LIVES: ${this.lives}`;
-                        const chatHint = document.getElementById('partyChatHintBadge');
-                        if (chatHint) {
-                            if (this.isPartyMode) chatHint.classList.remove('hidden');
-                            else chatHint.classList.add('hidden');
-                        }
-                        this.closePartyChatBar();
-                        this.updateHpHud();
-
                         this.synth.ensureContext();
                         this.synth.setMode('LEVEL', track);
 
-                        // Step 3: 5 seconds (5,000 ms) after fully sliding in, slide the banner back out to the right
-                        this._introSlideOutTimer = setTimeout(() => {
-                            banner.classList.remove('banner-slide-in');
-                            banner.classList.add('banner-slide-right');
-                            this._introHideTimer = setTimeout(() => {
-                                banner.classList.add('hidden');
-                                banner.classList.remove('banner-slide-right');
-                            }, 600);
-                        }, 5000);
+                        const launchGameplay = () => {
+                            if (this.state !== 'INTRO_TRANSITION' && this.state !== 'PLAYING') return;
+                            this.state = 'PLAYING';
+                            this.showScreen('gameplayHud', 'flex');
+                            document.getElementById('hudTrackName').textContent = track.title;
+                            document.getElementById('hudLivesBadge').textContent = this.isPartyMode ? 'PARTY CO-OP' : `LIVES: ${this.lives}`;
+                            const chatHint = document.getElementById('partyChatHintBadge');
+                            if (chatHint) {
+                                if (this.isPartyMode) chatHint.classList.remove('hidden');
+                                else chatHint.classList.add('hidden');
+                            }
+                            this.closePartyChatBar();
+                            this.updateHpHud();
+
+                            // Step 3: 5 seconds (5,000 ms) after starting, slide the banner back out to the right
+                            this._introSlideOutTimer = setTimeout(() => {
+                                banner.classList.remove('banner-slide-in');
+                                banner.classList.add('banner-slide-right');
+                                this._introHideTimer = setTimeout(() => {
+                                    banner.classList.add('hidden');
+                                    banner.classList.remove('banner-slide-right');
+                                }, 600);
+                            }, 5000);
+                        };
+
+                        if (track.youtubeVideoId) {
+                            this.showToast('SYNCING YOUTUBE AUDIO...');
+                            this.synth.waitForYouTubeReady(launchGameplay);
+                        } else {
+                            launchGameplay();
+                        }
                     }, 580);
                 }, 1350);
             }
@@ -6773,6 +7205,7 @@
                 // Custom JSON Level Keyframed Objects Collision
                 if (track.isCustomLevel && Array.isArray(track.objects)) {
                     track.objects.forEach((obj, objIdx) => {
+                        if (obj.type === 'lyric_text') return;
                         const layer = (track.layers || []).find(l => l.id === obj.layerId);
                         if (layer && !layer.visible) return;
                         const st = this.editor.evaluateObjectAtTime(obj, this.levelTime);
