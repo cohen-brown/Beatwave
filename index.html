@@ -756,259 +756,252 @@
 
         <!-- Bottom Track Progress Bar -->
         <div class="w-full max-w-xl mx-auto">
-            <div class="flex justify-between text-[10px] sm:text-[11px] font-display text-amber-200/80 mb-1">
+            <div class="flex justify-between text-[10px] sm:text-[11px] font-display text-amber-200/80 mb-1.5">
                 <span id="hudTrackName">SOLAR HORIZON</span>
                 <span id="hudProgressPct">0%</span>
             </div>
-            <div class="relative w-full h-2 sm:h-2.5 rounded-full bg-black/60 border border-amber-400/40 overflow-hidden">
-                <div id="hudProgressFill" class="h-full theme-progress-fill w-0 transition-all duration-100"></div>
+            <div id="hudProgressTrack" class="relative w-full h-2.5 sm:h-3 rounded-full bg-black/70 border border-amber-400/45 overflow-visible">
+                <div class="w-full h-full rounded-full overflow-hidden">
+                    <div id="hudProgressFill" class="h-full theme-progress-fill w-0 transition-all duration-100"></div>
+                </div>
+                <!-- Checkpoint Markers Container -->
+                <div id="hudCheckpointMarkers" class="absolute inset-0 pointer-events-none"></div>
+                <!-- Spinning Mini Player Icon Marker -->
+                <div id="hudPlayerProgressMarker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none z-10" style="left: 0%;">
+                    <canvas id="hudPlayerIconCanvas" width="32" height="32" class="w-7 h-7 sm:w-8 sm:h-8 block drop-shadow-[0_0_8px_rgba(34,211,238,0.85)]"></canvas>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- =========================================================
-         IN-LEVEL PAUSE MENU OVERLAY (ESCAPE)
+         PAUSE MENU MODAL
          ========================================================= -->
-    <section id="pauseMenuModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 sm:p-8 neon-border text-center flex flex-col gap-3.5">
-            <div class="text-[11px] font-display tracking-[0.35em] text-amber-300">FREQUENCY PAUSED</div>
-            <h2 class="font-display font-black text-3xl sm:text-4xl neon-text tracking-wider mb-2">PAUSED</h2>
-
-            <button id="btnPauseResume" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-black text-base tracking-widest">
+    <section id="pauseMenuModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 sm:p-8 neon-border text-center flex flex-col gap-3">
+            <div class="text-[11px] font-display tracking-[0.35em] text-amber-300 uppercase">TIMELINE SUSPENDED</div>
+            <h2 class="font-display font-black text-3xl neon-text tracking-wider mb-2">PAUSED</h2>
+            <button id="btnPauseResume" class="vapor-btn py-3.5 rounded-xl font-display font-black text-sm tracking-widest">
                 ▶ RESUME
             </button>
-
-            <button id="btnPauseAudio" class="vapor-btn py-3 px-6 rounded-2xl font-display font-bold text-sm tracking-wider">
+            <button id="btnPauseAudio" class="vapor-btn py-3 rounded-xl font-display font-bold text-xs tracking-widest">
                 AUDIO: ON
             </button>
-
-            <button id="btnPauseRestart" class="vapor-btn py-3 px-6 rounded-2xl font-display font-bold text-sm tracking-wider">
+            <button id="btnPauseRestart" class="vapor-btn py-3 rounded-xl font-display font-bold text-xs tracking-widest">
                 ↻ RESTART TRACK
             </button>
-
-            <button id="btnPauseExit" class="vapor-btn py-3 px-6 rounded-2xl font-display font-bold text-sm tracking-wider border-red-400/80 text-red-200">
-                ✕ EXIT TO MENU
+            <button id="btnPauseExit" class="vapor-btn py-3 rounded-xl font-display font-bold text-xs tracking-widest border-red-400/70 text-red-200">
+                ← EXIT TO MENU
             </button>
         </div>
     </section>
 
     <!-- =========================================================
-         SCREEN 7: FULL NEOBEATS LEVEL EDITOR
+         SCREEN 7: LEVEL EDITOR STUDIO
          ========================================================= -->
-    <section id="levelEditorScreen" class="fixed inset-0 z-20 hidden flex-col pt-2 sm:pt-3 pb-2 px-2 sm:px-4 gap-2 bg-black/60 backdrop-blur-sm">
-        <!-- Top Editor Toolbar -->
-        <div class="glass-panel px-3 py-2 rounded-2xl flex flex-wrap items-center justify-between gap-2 border border-amber-400/40 shrink-0">
+    <section id="levelEditorScreen" class="fixed inset-0 z-20 hidden flex-col p-2.5 sm:p-3.5 gap-2.5 bg-black/90">
+        <!-- Top Metadata & File Toolbar -->
+        <header class="glass-panel rounded-2xl px-3 py-2 neon-border flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div class="flex flex-wrap items-center gap-2">
-                <button id="btnEditorExit" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-bold text-xs">← MENU</button>
-                <input id="edTrackTitle" type="text" value="CUSTOM FREQUENCY" placeholder="Level Title" class="bg-black/70 border border-amber-400/40 rounded-lg px-2.5 py-1 font-display font-bold text-xs sm:text-sm text-white w-40 sm:w-48">
-                <input id="edTrackAuthor" type="text" value="Creator" placeholder="Author" class="bg-black/70 border border-amber-400/40 rounded-lg px-2.5 py-1 font-display text-xs text-amber-200 w-24 sm:w-28">
-                <div class="flex items-center gap-1 bg-black/60 px-2 py-1 rounded-lg border border-amber-400/30">
-                    <span class="text-[10px] font-display text-amber-300">BPM</span>
-                    <input id="edTrackBpm" type="number" min="60" max="240" value="130" class="bg-transparent font-display font-bold text-xs text-white w-12 text-center outline-none">
+                <button id="btnEditorExit" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-bold text-xs tracking-wider">
+                    ← MENU
+                </button>
+                <input id="edTrackTitle" type="text" value="CUSTOM FREQUENCY" placeholder="Track Title" class="bg-black/70 border border-amber-400/40 rounded-xl px-2.5 py-1.5 font-display font-bold text-xs text-white w-36 sm:w-44 outline-none">
+                <input id="edTrackAuthor" type="text" value="Creator" placeholder="Author" class="bg-black/70 border border-amber-400/40 rounded-xl px-2.5 py-1.5 font-display text-xs text-amber-200 w-24 sm:w-28 outline-none">
+                <div class="flex items-center gap-1 bg-black/60 border border-amber-400/30 rounded-xl px-2 py-1 text-[11px] font-display">
+                    <span class="text-amber-300">BPM</span>
+                    <input id="edTrackBpm" type="number" min="60" max="240" value="130" class="bg-transparent w-11 text-white font-bold text-center outline-none">
                 </div>
-                <div class="flex items-center gap-1 bg-black/60 px-2 py-1 rounded-lg border border-amber-400/30">
-                    <span class="text-[10px] font-display text-amber-300">SEC</span>
-                    <input id="edTrackDuration" type="number" min="15" max="300" value="60" class="bg-transparent font-display font-bold text-xs text-white w-12 text-center outline-none">
+                <div class="flex items-center gap-1 bg-black/60 border border-amber-400/30 rounded-xl px-2 py-1 text-[11px] font-display">
+                    <span class="text-amber-300">SEC</span>
+                    <input id="edTrackDuration" type="number" min="15" max="600" value="60" class="bg-transparent w-11 text-white font-bold text-center outline-none">
                 </div>
-                <div class="flex items-center gap-1 bg-black/60 px-2 py-1 rounded-lg border border-amber-400/30" title="Beatcoin Reward on Clear (Max 250 BC)">
-                    <span class="text-[10px] font-display text-amber-300">REWARD BC</span>
-                    <input id="edTrackReward" type="number" min="0" max="250" step="5" value="100" class="bg-transparent font-display font-bold text-xs text-white w-12 text-center outline-none">
+                <div class="flex items-center gap-1 bg-black/60 border border-amber-400/30 rounded-xl px-2 py-1 text-[11px] font-display">
+                    <span class="text-amber-300">BC</span>
+                    <input id="edTrackReward" type="number" min="0" max="250" value="100" class="bg-transparent w-11 text-white font-bold text-center outline-none">
                 </div>
+                <span id="edAudioBadge" class="hidden px-2.5 py-1 rounded-full text-[10px] font-display font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50">
+                    AUDIO LINKED
+                </span>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
-                <label class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px] cursor-pointer" title="Import MP3/WAV/OGG Music">
-                    🎵 FILE
-                    <input id="edAudioFileInput" type="file" accept="audio/*" class="hidden">
-                </label>
-                <button id="btnEditorOnlineAudio" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]" title="Link YouTube Video URL">
-                    ▶ YOUTUBE
-                </button>
-                <button id="btnEditorAutocreate" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-black text-[11px] border-cyan-400 text-cyan-200" title="Analyze Audio & Auto-Generate Level Pattern">
-                    ✨ AUTOCREATE
-                </button>
-                <button id="btnEditorCustomSprite" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
-                    🎨 PIXEL / IMG SPRITE
-                </button>
-                <button id="btnEditorCheckpoint" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]" title="Shortcut: [C]">
-                    ⚑ +CHECKPOINT
+                <button id="btnEditorAutocreate" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-black text-[11px] tracking-wider border-cyan-400">
+                    ✨ AI AUTOCREATE
                 </button>
                 <label class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px] cursor-pointer">
-                    📂 LOAD JSON
+                    🎵 AUDIO
+                    <input id="edAudioFileInput" type="file" accept="audio/*" class="hidden">
+                </label>
+                <button id="btnEditorOnlineAudio" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
+                    ▶ YOUTUBE
+                </button>
+                <label class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px] cursor-pointer">
+                    📂 LOAD
                     <input id="edImportJsonInput" type="file" accept=".json,application/json" class="hidden">
                 </label>
                 <button id="btnEditorExportJson" class="vapor-btn px-2.5 py-1.5 rounded-xl font-display font-bold text-[11px]">
-                    💾 EXPORT JSON
+                    💾 EXPORT
                 </button>
-                <button id="btnEditorPlaytest" class="vapor-btn px-3 py-1.5 rounded-xl font-display font-black text-[11px] bg-emerald-500/30 border-emerald-400">
+                <button id="btnEditorPlaytest" class="vapor-btn px-3.5 py-1.5 rounded-xl font-display font-black text-[11px] tracking-wider">
                     ▶ PLAYTEST
                 </button>
             </div>
-        </div>
+        </header>
 
-        <!-- Middle Workspace: Obstacle Palette + Interactive Stage + Transform Inspector -->
-        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2">
-            <!-- Left Obstacle Palette & Custom Sprites (2 cols) -->
-            <div class="lg:col-span-2 glass-panel rounded-2xl p-2.5 flex flex-col gap-2 overflow-y-auto">
-                <div class="text-[11px] font-display font-bold text-amber-300 tracking-wider">ADD OBSTACLE</div>
-                <div class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
-                    <button data-spawn-type="circle" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">● ORB BULLET</button>
-                    <button data-spawn-type="diamond" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">◆ DIAMOND SHARD</button>
-                    <button data-spawn-type="laser" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">━ LASER BEAM</button>
-                    <button data-spawn-type="cross_laser" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">╋ CROSS BEAM</button>
-                    <button data-spawn-type="ring" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">◎ PULSE RING</button>
-                    <button data-spawn-type="gear" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⚙ SPIKE GEAR</button>
-                    <button data-spawn-type="spike_wall" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">▲ SPIKE BARRIER</button>
-                    <button data-spawn-type="star_burst" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">★ STAR BURST</button>
-                    <button data-spawn-type="hex_shield" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⬡ HEX BARRIER</button>
-                    <button data-spawn-type="crescent_blade" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">☾ CRESCENT BLADE</button>
-                    <button data-spawn-type="volt_bolt" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⚡ VOLT BOLT</button>
-                    <button data-spawn-type="neon_arrow" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">➤ DART ARROW</button>
-                    <button data-spawn-type="bumper_block" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">■ HAZARD BLOCK</button>
-                    <button data-spawn-type="lyric_text" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left border-cyan-400/70 text-cyan-200">♪ LYRIC TEXT</button>
+        <!-- Middle Workspace: Obstacle Palette | Stage Viewport | Keyframe Inspector -->
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[220px_1fr_250px] gap-2.5 overflow-y-auto lg:overflow-hidden">
+            <!-- Left Obstacle Palette -->
+            <aside class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5 overflow-y-auto">
+                <div class="text-[11px] font-display font-bold tracking-widest text-amber-300">SPAWN OBSTACLES</div>
+                <div class="grid grid-cols-3 lg:grid-cols-2 gap-1.5">
+                    <button data-spawn-type="circle" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">● ORB</button>
+                    <button data-spawn-type="diamond" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">◆ SHARD</button>
+                    <button data-spawn-type="laser" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">━ LASER</button>
+                    <button data-spawn-type="cross_laser" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">✚ X-LASER</button>
+                    <button data-spawn-type="ring" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">◎ RING</button>
+                    <button data-spawn-type="gear" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">⚙ GEAR</button>
+                    <button data-spawn-type="spike_wall" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">▲ SPIKES</button>
+                    <button data-spawn-type="star_burst" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">✦ BURST</button>
+                    <button data-spawn-type="hex_shield" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">⬡ HEX</button>
+                    <button data-spawn-type="crescent_blade" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">☾ BLADE</button>
+                    <button data-spawn-type="volt_bolt" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">⚡ BOLT</button>
+                    <button data-spawn-type="neon_arrow" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">➤ DART</button>
+                    <button data-spawn-type="bumper_block" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px]">■ BLOCK</button>
+                    <button data-spawn-type="lyric_text" class="ed-spawn-btn vapor-btn py-2 px-2 rounded-xl font-display font-bold text-[10px] border-cyan-400">T LYRIC</button>
                 </div>
 
-                <div class="border-t border-amber-400/20 pt-2 mt-1">
-                    <div class="text-[11px] font-display font-bold text-amber-300 tracking-wider mb-1.5">CUSTOM SPRITES</div>
-                    <div id="edCustomSpriteList" class="grid grid-cols-3 lg:grid-cols-2 gap-1.5">
+                <div class="border-t border-amber-400/20 pt-2 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-display font-bold tracking-widest text-amber-300">CUSTOM SPRITES</span>
+                        <button id="btnEditorCustomSprite" class="vapor-btn px-2 py-1 rounded-lg font-display font-bold text-[10px]">+ STUDIO</button>
+                    </div>
+                    <div id="edCustomSpriteList" class="grid grid-cols-3 gap-1.5">
                         <div class="col-span-full text-[10px] text-amber-200/60 italic">No custom sprites yet</div>
                     </div>
                 </div>
-            </div>
+            </aside>
 
-            <!-- Center Interactive Viewport Canvas (7 cols) -->
-            <div class="lg:col-span-7 relative rounded-2xl overflow-hidden border border-amber-400/40 bg-black/50 flex flex-col min-h-[210px]">
-                <canvas id="editorStageCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-                <div class="absolute top-2 left-2 pointer-events-none flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full bg-black/75 border border-amber-400/40 font-display text-[10px] text-amber-200">
-                        DRAG CENTER MOVE • CORNER CIRCLES SCALE • OUTER RING ROTATE • [DEL] REMOVE • SNAP: <span id="edSnapStatus">BEAT</span>
-                    </span>
-                    <span id="edAudioBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-950/85 border border-emerald-400/50 font-display text-[10px] text-emerald-300">
-                        CUSTOM AUDIO LOADED
-                    </span>
+            <!-- Center Stage Viewport -->
+            <div class="glass-panel rounded-2xl p-2.5 flex flex-col min-h-[240px] neon-border">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 text-[11px] font-display">
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnEdToggleSnap" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[10px]">SNAP: ON</button>
+                        <button id="btnEdDuplicateObj" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[10px]">⧉ CLONE</button>
+                        <button id="btnEdDeleteObj" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[10px] text-red-300 border-red-400/60">🗑 DELETE</button>
+                    </div>
+                    <div class="text-[10px] text-amber-200/75">
+                        MODE: <span id="edSnapStatus" class="text-amber-300 font-bold">BEAT</span> • DRAG HANDLES TO SCALE/ROTATE
+                    </div>
                 </div>
-                <div class="absolute bottom-2 right-2 flex gap-1.5">
-                    <button id="btnEdToggleSnap" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300" title="Shortcut: [S]">
-                        SNAP: ON
-                    </button>
-                    <button id="btnEdDuplicateObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-amber-200 hover:border-amber-300" title="Shortcut: [Ctrl+D]">
-                        ⧉ CLONE
-                    </button>
-                    <button id="btnEdDeleteObj" class="glass-panel px-2.5 py-1 rounded-lg font-display font-bold text-[10px] text-red-400 hover:border-red-400" title="Shortcut: [Del / Backspace]">
-                        🗑 DELETE
-                    </button>
+                <div class="relative flex-1 min-h-[180px] rounded-xl overflow-hidden border border-amber-400/30 bg-zinc-950">
+                    <canvas id="editorStageCanvas" class="w-full h-full block"></canvas>
                 </div>
             </div>
 
-            <!-- Right Transform & Keyframe Inspector (3 cols) -->
-            <div class="lg:col-span-3 glass-panel rounded-2xl p-3 flex flex-col justify-between overflow-y-auto gap-2">
-                <div id="edInspectorEmpty" class="text-xs text-amber-200/70 italic my-auto text-center py-6">
-                    Select or add an obstacle to edit transforms & keyframes.
+            <!-- Right Keyframe Inspector -->
+            <aside class="glass-panel rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto">
+                <div class="text-[11px] font-display font-bold tracking-widest text-amber-300">OBJECT INSPECTOR</div>
+                <div id="edInspectorEmpty" class="text-xs text-amber-200/65 italic my-auto text-center py-6">
+                    Click any obstacle on the stage or timeline to edit its keyframes.
                 </div>
-
-                <div id="edInspectorForm" class="hidden flex-col gap-2">
-                    <div class="flex items-center justify-between border-b border-amber-400/20 pb-1.5">
-                        <span id="edInspName" class="font-display font-black text-xs text-amber-300 uppercase">ORB BULLET</span>
-                        <span id="edInspTime" class="font-display text-[11px] text-white">t = 0.00s</span>
+                <div id="edInspectorForm" class="hidden flex-col gap-2 text-xs font-display">
+                    <div class="flex items-center justify-between bg-black/50 px-2.5 py-1.5 rounded-xl border border-amber-400/25">
+                        <span id="edInspName" class="font-black text-amber-300">CIRCLE</span>
+                        <span id="edInspTime" class="text-[11px] text-cyan-300">t = 0.00s</span>
                     </div>
 
-                    <label id="edPropTextWrap" class="hidden bg-black/50 p-1.5 rounded-lg border border-cyan-400/40 text-[11px] font-display">
-                        <span class="text-cyan-300 block text-[9px]">LYRIC CAPTION TEXT (TOP LOCKED)</span>
-                        <input id="edPropText" type="text" maxlength="64" placeholder="Enter lyric line..." class="w-full bg-transparent text-white font-bold outline-none">
-                    </label>
-
-                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-display">
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">POS X (%)</span>
-                            <input id="edPropX" type="number" step="1" min="-20" max="120" value="50" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">POS Y (%)</span>
-                            <input id="edPropY" type="number" step="1" min="-20" max="120" value="50" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">SCALE</span>
-                            <input id="edPropScale" type="number" step="0.1" min="0.2" max="8" value="1" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">ROTATION (°)</span>
-                            <input id="edPropRot" type="number" step="5" value="0" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">OPACITY</span>
-                            <input id="edPropOpacity" type="number" step="0.05" min="0" max="1" value="1" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">COLOR HUE (°)</span>
-                            <input id="edPropHue" type="number" step="5" min="0" max="360" value="45" class="w-full bg-transparent text-white font-bold outline-none">
-                        </label>
+                    <div id="edPropTextWrap" class="hidden">
+                        <label class="block text-[10px] text-amber-200 mb-0.5">LYRIC TEXT</label>
+                        <input id="edPropText" type="text" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-xs text-white outline-none">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-display">
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">TWEEN EASING</span>
-                            <select id="edPropEasing" class="w-full bg-black/80 text-white font-bold outline-none">
-                                <option value="linear">Linear</option>
-                                <option value="easeInOut">Ease In-Out</option>
-                                <option value="easeOut">Ease Out</option>
-                                <option value="bounce">Bounce</option>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">X (%)</label>
+                            <input id="edPropX" type="number" step="1" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">Y (%)</label>
+                            <input id="edPropY" type="number" step="1" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">SCALE</label>
+                            <input id="edPropScale" type="number" step="0.1" min="0.2" max="8" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">ROTATION (°)</label>
+                            <input id="edPropRot" type="number" step="5" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">OPACITY</label>
+                            <input id="edPropOpacity" type="number" step="0.05" min="0" max="1" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">HUE (0-360)</label>
+                            <input id="edPropHue" type="number" min="0" max="360" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">EASING</label>
+                            <select id="edPropEasing" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                                <option value="linear">LINEAR</option>
+                                <option value="easeInOut">EASE IN-OUT</option>
+                                <option value="easeOut">EASE OUT</option>
+                                <option value="bounce">BOUNCE</option>
                             </select>
-                        </label>
-                        <label class="bg-black/50 p-1.5 rounded-lg border border-amber-400/20">
-                            <span class="text-amber-200/70 block text-[9px]">STATE</span>
-                            <select id="edPropHazard" class="w-full bg-black/80 text-white font-bold outline-none">
-                                <option value="active">Lethal Hazard</option>
-                                <option value="telegraph">Telegraph Safe</option>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-amber-200 mb-0.5">HAZARD MODE</label>
+                            <select id="edPropHazard" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                                <option value="active">ACTIVE HIT</option>
+                                <option value="telegraph">TELEGRAPH</option>
                             </select>
-                        </label>
+                        </div>
                     </div>
 
-                    <label class="bg-black/50 p-1.5 rounded-lg border border-cyan-400/35 text-[11px] font-display">
-                        <span class="text-cyan-300/85 block text-[9px]">WARNING INDICATOR (SEC)</span>
-                        <input id="edPropWarnTime" type="number" step="0.1" min="0" max="5" value="1.0" class="w-full bg-transparent text-white font-bold outline-none">
-                    </label>
+                    <div>
+                        <label class="block text-[10px] text-amber-200 mb-0.5">WARNING TELEGRAPH (SEC)</label>
+                        <input id="edPropWarnTime" type="number" step="0.1" min="0" max="5" value="1.0" class="w-full bg-black/70 border border-amber-400/40 rounded-lg px-2 py-1 text-white outline-none">
+                    </div>
 
-                    <div class="flex gap-1.5 pt-1">
-                        <button id="btnEdAddKeyframe" class="vapor-btn flex-1 py-2 rounded-xl font-display font-black text-[11px]" title="Shortcut: [K]">
-                            ◆ + KEYFRAME
-                        </button>
-                        <button id="btnEdDelKeyframe" class="vapor-btn px-2.5 py-2 rounded-xl font-display font-bold text-[11px]" title="Delete Keyframe at Current Time">
-                            ✕ KF
-                        </button>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <button id="btnEdAddKeyframe" class="vapor-btn py-1.5 px-2 rounded-lg font-bold text-[10px]">◆ + KEYFRAME</button>
+                        <button id="btnEdDelKeyframe" class="vapor-btn py-1.5 px-2 rounded-lg font-bold text-[10px] text-red-300 border-red-400/60">✕ - KEYFRAME</button>
                     </div>
                 </div>
-            </div>
+            </aside>
         </div>
 
-        <!-- Bottom Multi-Layer Timeline & Playback Controls -->
-        <div class="h-44 sm:h-48 glass-panel rounded-2xl p-2.5 flex flex-col gap-1.5 shrink-0 border border-amber-400/40">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Bottom Timeline Sequencer -->
+        <footer class="glass-panel rounded-2xl p-2.5 flex flex-col gap-2 h-44 sm:h-48 shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-display">
                 <div class="flex items-center gap-1.5">
-                    <button id="btnEdPlayPause" class="vapor-btn px-3 py-1 rounded-lg font-display font-black text-xs">▶ PREVIEW</button>
-                    <button id="btnEdStop" class="vapor-btn px-2.5 py-1 rounded-lg font-display font-bold text-xs">■</button>
-                    <span id="edTimelineClock" class="font-display font-bold text-xs text-amber-300 px-2">00:00.00 / 01:00.00</span>
+                    <button id="btnEdPlayPause" class="vapor-btn px-3 py-1 rounded-lg font-black text-[11px]">▶ PREVIEW</button>
+                    <button id="btnEdStop" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[11px]">■ STOP</button>
+                    <button id="btnEditorCheckpoint" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[11px] border-cyan-400/70">⚑ + CHECKPOINT</button>
+                    <button id="btnEdAddLayer" class="vapor-btn px-2.5 py-1 rounded-lg font-bold text-[11px]">+ LAYER</button>
                 </div>
-
-                <div class="flex items-center gap-1.5">
-                    <button id="btnEdAddLayer" class="vapor-btn px-2.5 py-1 rounded-lg font-display font-bold text-[11px]" title="Shortcut: [L]">+ LAYER</button>
-                    <span class="text-[10px] font-display text-amber-200/70">ZOOM</span>
-                    <input id="edTimelineZoom" type="range" min="30" max="140" value="65" class="w-20 accent-amber-400">
+                <div class="flex items-center gap-3">
+                    <span id="edTimelineClock" class="font-bold text-amber-300">00:00.00 / 01:00.00</span>
+                    <div class="flex items-center gap-1.5 text-[10px] text-amber-200">
+                        <span>ZOOM</span>
+                        <input id="edTimelineZoom" type="range" min="25" max="180" value="65" class="w-20 accent-amber-400">
+                    </div>
                 </div>
             </div>
 
-            <!-- Layers + Scrollable Keyframe Ruler -->
-            <div class="flex-1 min-h-0 flex border border-amber-400/25 rounded-xl overflow-hidden bg-black/60">
-                <!-- Left Layer Headers -->
-                <div id="edLayerHeaders" class="w-40 sm:w-48 border-r border-amber-400/25 overflow-y-auto flex flex-col divide-y divide-amber-400/15 shrink-0">
-                    <!-- Populated by JS -->
+            <div class="flex-1 min-h-0 flex rounded-xl overflow-hidden border border-amber-400/30 bg-zinc-950">
+                <div id="edLayerHeaders" class="w-32 sm:w-40 shrink-0 border-r border-amber-400/25 bg-black/70 overflow-y-auto pt-6">
+                    <!-- Layer rows injected by JS -->
                 </div>
-
-                <!-- Right Scrollable Tracks & Scrubber -->
-                <div id="edTimelineScroll" class="flex-1 overflow-x-auto overflow-y-auto relative">
-                    <canvas id="edTimelineCanvas" class="block h-full cursor-pointer"></canvas>
+                <div class="flex-1 overflow-x-auto overflow-y-auto relative">
+                    <canvas id="edTimelineCanvas" class="block"></canvas>
                 </div>
             </div>
-        </div>
+        </footer>
     </section>
 
     <!-- =========================================================
@@ -3973,10 +3966,25 @@
                     const startSample = Math.floor(Math.min(channel.length * 0.15, sr * 15));
                     const endSample = Math.floor(Math.min(channel.length, startSample + sr * 45));
                     const energies = [];
+                    const bassEnergies = [];
+                    const highEnergies = [];
+                    let prevVal = 0;
                     for (let i = startSample; i < endSample; i += hop) {
                         let s = 0;
-                        for (let j = i; j < Math.min(endSample, i + hop); j++) s += Math.abs(channel[j]);
+                        let lowSum = 0;
+                        let highSum = 0;
+                        let lp = 0;
+                        for (let j = i; j < Math.min(endSample, i + hop); j++) {
+                            const v = channel[j];
+                            s += Math.abs(v);
+                            lp = lp * 0.88 + v * 0.12;
+                            lowSum += Math.abs(lp);
+                            highSum += Math.abs(v - prevVal);
+                            prevVal = v;
+                        }
                         energies.push(s / hop);
+                        bassEnergies.push(lowSum / hop);
+                        highEnergies.push(highSum / hop);
                     }
                     const peaks = [];
                     for (let i = 2; i < energies.length - 2; i++) {
@@ -3996,8 +4004,26 @@
                         detectedBpm = Math.max(70, Math.min(200, Math.round(60 / medianBeat)));
                     }
 
-                    const patternCycle = ['rain', 'sweep', 'drop_burst', 'spiral', 'laser_grid', 'pincer'];
-                    const blockSecs = Math.max(10, Math.round(durationSec / 7));
+                    // Detect sharp transient onset timestamps across the entire audio file
+                    const onsetTimes = [];
+                    const fullHop = Math.floor(sr * 0.05);
+                    let rollingAvg = 0.03;
+                    for (let i = 0; i < channel.length; i += fullHop) {
+                        let bandSum = 0;
+                        const limit = Math.min(channel.length, i + fullHop);
+                        for (let j = i; j < limit; j++) bandSum += Math.abs(channel[j]);
+                        const frameEnergy = bandSum / Math.max(1, limit - i);
+                        if (frameEnergy > rollingAvg * 1.38 && frameEnergy > 0.045) {
+                            const tSec = Number((i / sr).toFixed(2));
+                            if (onsetTimes.length === 0 || tSec - onsetTimes[onsetTimes.length - 1] >= 0.22) {
+                                onsetTimes.push(tSec);
+                            }
+                        }
+                        rollingAvg = rollingAvg * 0.86 + frameEnergy * 0.14;
+                    }
+
+                    const patternCycle = ['rain', 'sweep', 'drop_burst', 'spiral', 'laser_grid', 'pincer', 'hex_vortex', 'blade_cross'];
+                    const blockSecs = Math.max(8, Math.round(durationSec / 8));
                     const sections = [];
                     for (let t = 0; t < durationSec; t += blockSecs) {
                         const endT = Math.min(durationSec, t + blockSecs);
@@ -4007,19 +4033,20 @@
                         for (let w = wStart; w < wEnd; w++) avg += windows[w];
                         const normEnergy = Math.max(0.2, Math.min(1.0, (avg / Math.max(1, wEnd - wStart)) / maxRms * 1.25));
                         const idx = sections.length;
+                        const isDrop = normEnergy > 0.74;
                         sections.push({
-                            name: normEnergy > 0.75 ? `Drop ${idx + 1}` : (idx === 0 ? 'Intro' : `Verse ${idx + 1}`),
+                            name: isDrop ? `Drop ${idx + 1}` : (idx === 0 ? 'Intro' : (normEnergy < 0.42 ? 'Breakdown' : `Verse ${idx + 1}`)),
                             startSec: t,
                             endSec: endT,
                             energy: Number(normEnergy.toFixed(2)),
-                            pattern: normEnergy > 0.78 ? 'drop_burst' : patternCycle[idx % patternCycle.length],
-                            hasLasers: normEnergy > 0.68,
-                            hasRings: normEnergy > 0.52
+                            pattern: isDrop ? (idx % 2 === 0 ? 'drop_burst' : 'hex_vortex') : patternCycle[idx % patternCycle.length],
+                            hasLasers: normEnergy > 0.64,
+                            hasRings: normEnergy > 0.48
                         });
                     }
 
                     await tempCtx.close().catch(() => {});
-                    return { durationSec, detectedBpm, sections };
+                    return { durationSec, detectedBpm, sections, onsetTimes };
                 } catch (e) {
                     return null;
                 }
@@ -4069,9 +4096,18 @@
                     `Artist: "${effectiveArtist}"`,
                     publicMeta?.genre ? `Genre: ${publicMeta.genre}` : '',
                     `Target Full Song Duration: ${targetDuration} seconds (must cover 0 to ${targetDuration}s).`,
-                    dspAnalysis ? `Waveform Detected BPM: ${hintedBpm}.` : `Estimate the song's real BPM (60-220).`,
+                    dspAnalysis ? `Waveform Detected BPM: ${hintedBpm}.` : `Estimate the song's real BPM (60-220) based on the actual song.`,
                     `Gameplay Difficulty: ${intensityMode}.`,
-                    `Output strictly valid JSON with keys: resolvedTitle (string), resolvedArtist (string), bpm (number), durationSec (number), mood (string), checkpointRatios (array of 3-4 numbers between 0.15 and 0.88), and sections (array covering 0 to ${targetDuration}s where each object has: name, startSec, endSec, energy [0.2-1.0], pattern ["rain"|"sweep"|"pincer"|"spiral"|"laser_grid"|"drop_burst"], hasLasers [boolean], hasRings [boolean]).`
+                    `Design an expressive, musically choreographed bullet-hell rhythm chart with dynamic contrast between calm intros/breakdowns, rising buildups, and explosive drops.`,
+                    `Output strictly valid JSON with keys:`,
+                    `- resolvedTitle (string)`,
+                    `- resolvedArtist (string)`,
+                    `- bpm (number)`,
+                    `- durationSec (number)`,
+                    `- mood (string)`,
+                    `- motifShapes (array of 2-3 obstacle types from ["circle","diamond","gear","star_burst","hex_shield","crescent_blade","volt_bolt","neon_arrow"])`,
+                    `- checkpointRatios (array of 3-4 numbers between 0.16 and 0.86 placed right before major drops)`,
+                    `- sections (array covering 0 to ${targetDuration}s where each object has: name, startSec, endSec, energy [0.2-1.0], pattern ["rain"|"sweep"|"pincer"|"spiral"|"laser_grid"|"drop_burst"|"hex_vortex"|"blade_cross"], hasLasers [boolean], hasRings [boolean], callout [short 2-4 word hype lyric/section banner])`
                 ].filter(Boolean).join('\n');
 
                 let parsed = null;
@@ -4089,27 +4125,32 @@
 
                 let sections = [];
                 if (dspAnalysis?.sections?.length > 0) {
-                    sections = dspAnalysis.sections;
+                    sections = dspAnalysis.sections.map((s, i) => ({
+                        ...s,
+                        callout: parsed?.sections?.[i]?.callout || s.name.toUpperCase()
+                    }));
                 } else if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
-                    sections = parsed.sections.map(s => ({
-                        name: String(s.name || 'Section'),
+                    sections = parsed.sections.map((s, i) => ({
+                        name: String(s.name || `Section ${i + 1}`),
                         startSec: Math.max(0, Number(s.startSec) || 0),
                         endSec: Math.min(finalDuration, Number(s.endSec) || finalDuration),
                         energy: Math.max(0.2, Math.min(1.0, Number(s.energy) || 0.65)),
                         pattern: String(s.pattern || 'rain'),
                         hasLasers: Boolean(s.hasLasers),
-                        hasRings: Boolean(s.hasRings)
+                        hasRings: Boolean(s.hasRings),
+                        callout: String(s.callout || s.name || '').toUpperCase()
                     }));
                 }
 
                 if (sections.length === 0) {
                     sections = [
-                        { name: 'Intro', startSec: 0, endSec: finalDuration * 0.14, energy: 0.35, pattern: 'rain', hasLasers: false, hasRings: false },
-                        { name: 'Verse 1', startSec: finalDuration * 0.14, endSec: finalDuration * 0.30, energy: 0.55, pattern: 'sweep', hasLasers: false, hasRings: true },
-                        { name: 'Drop 1', startSec: finalDuration * 0.30, endSec: finalDuration * 0.52, energy: 0.92, pattern: 'drop_burst', hasLasers: true, hasRings: true },
-                        { name: 'Bridge', startSec: finalDuration * 0.52, endSec: finalDuration * 0.68, energy: 0.48, pattern: 'spiral', hasLasers: false, hasRings: false },
-                        { name: 'Final Climax', startSec: finalDuration * 0.68, endSec: finalDuration * 0.90, energy: 0.98, pattern: 'laser_grid', hasLasers: true, hasRings: true },
-                        { name: 'Outro', startSec: finalDuration * 0.90, endSec: finalDuration, energy: 0.32, pattern: 'pincer', hasLasers: false, hasRings: false }
+                        { name: 'Intro', startSec: 0, endSec: finalDuration * 0.14, energy: 0.35, pattern: 'rain', hasLasers: false, hasRings: false, callout: 'INITIALIZING SIGNAL' },
+                        { name: 'Verse 1', startSec: finalDuration * 0.14, endSec: finalDuration * 0.28, energy: 0.56, pattern: 'sweep', hasLasers: false, hasRings: true, callout: 'RISING PULSE' },
+                        { name: 'Buildup', startSec: finalDuration * 0.28, endSec: finalDuration * 0.34, energy: 0.74, pattern: 'blade_cross', hasLasers: true, hasRings: false, callout: 'OVERDRIVE INCOMING' },
+                        { name: 'Drop 1', startSec: finalDuration * 0.34, endSec: finalDuration * 0.54, energy: 0.94, pattern: 'drop_burst', hasLasers: true, hasRings: true, callout: 'CORE DROP' },
+                        { name: 'Bridge', startSec: finalDuration * 0.54, endSec: finalDuration * 0.68, energy: 0.46, pattern: 'spiral', hasLasers: false, hasRings: false, callout: 'SYNTH DRIFT' },
+                        { name: 'Final Climax', startSec: finalDuration * 0.68, endSec: finalDuration * 0.90, energy: 0.98, pattern: 'hex_vortex', hasLasers: true, hasRings: true, callout: 'MAXIMUM FREQUENCY' },
+                        { name: 'Outro', startSec: finalDuration * 0.90, endSec: finalDuration, energy: 0.32, pattern: 'pincer', hasLasers: false, hasRings: false, callout: 'FADING ECHO' }
                     ];
                 } else {
                     sections.sort((a, b) => a.startSec - b.startSec);
@@ -4117,12 +4158,20 @@
                     sections[sections.length - 1].endSec = finalDuration;
                 }
 
+                const validShapes = ['circle', 'diamond', 'gear', 'star_burst', 'hex_shield', 'crescent_blade', 'volt_bolt', 'neon_arrow'];
+                const motifShapes = Array.isArray(parsed?.motifShapes)
+                    ? parsed.motifShapes.filter(s => validShapes.includes(s))
+                    : [];
+                if (motifShapes.length === 0) {
+                    motifShapes.push('diamond', 'star_burst', 'crescent_blade');
+                }
+
                 const checkpoints = Array.isArray(parsed?.checkpointRatios) && parsed.checkpointRatios.length > 0
                     ? parsed.checkpointRatios
                         .map(r => Math.max(0.1, Math.min(0.9, Number(Number(r).toFixed(3)))))
                         .filter((v, i, arr) => !Number.isNaN(v) && arr.indexOf(v) === i)
                         .sort((a, b) => a - b)
-                    : [0.25, 0.52, 0.78];
+                    : [0.28, 0.54, 0.78];
 
                 return {
                     resolvedTitle: (parsed?.resolvedTitle || effectiveTitle || 'AI FREQUENCY').toUpperCase(),
@@ -4130,8 +4179,10 @@
                     bpm: finalBpm,
                     duration: finalDuration,
                     mood: parsed?.mood || publicMeta?.genre || 'Rhythmic Synthwave',
+                    motifShapes,
                     checkpoints,
-                    sections
+                    sections,
+                    onsetTimes: dspAnalysis?.onsetTimes || []
                 };
             }
 
@@ -4219,13 +4270,14 @@
             }
 
             buildLevelFromAiBlueprint({ blueprint, intensityMode, customAudioDataUrl, youtubeVideoId }) {
-                const { resolvedTitle, resolvedArtist, bpm, duration, mood, checkpoints, sections } = blueprint;
+                const { resolvedTitle, resolvedArtist, bpm, duration, mood, motifShapes, checkpoints, sections, onsetTimes } = blueprint;
                 const baseHue = this.game.settings.themeHue;
-                const secHue = (baseHue - 22 + 360) % 360;
-                const accHue = (baseHue + 18) % 360;
+                const secHue = (baseHue - 24 + 360) % 360;
+                const accHue = (baseHue + 22) % 360;
+                const compHue = (baseHue + 180) % 360;
 
                 const diffConfig = {
-                    CHILL: { beatsPerSpawn: 2, bulletScale: 0.9, speedMult: 0.82 },
+                    CHILL: { beatsPerSpawn: 2, bulletScale: 0.88, speedMult: 0.80 },
                     BALANCED: { beatsPerSpawn: 1, bulletScale: 1.0, speedMult: 1.0 },
                     INTENSE: { beatsPerSpawn: 1, bulletScale: 1.08, speedMult: 1.18 },
                     OVERDRIVE: { beatsPerSpawn: 0.5, bulletScale: 1.14, speedMult: 1.35 }
@@ -4234,6 +4286,7 @@
 
                 const layers = [
                     { id: 'layer_streams', name: 'Beat Streams', visible: true, locked: false },
+                    { id: 'layer_choreo', name: 'Choreo Formations', visible: true, locked: false },
                     { id: 'layer_lasers', name: 'Drop Lasers', visible: true, locked: false },
                     { id: 'layer_pulses', name: 'Bass Pulses', visible: true, locked: false },
                     { id: 'layer_lyrics', name: 'Lyrics Layer', visible: true, locked: false }
@@ -4243,24 +4296,76 @@
                 const beatDur = 60 / bpm;
                 let stepCount = 0;
 
-                sections.forEach((sec) => {
+                // Helper to snap a timestamp to a real detected audio transient if one is nearby
+                const snapToAudioOnset = (tSec) => {
+                    if (!Array.isArray(onsetTimes) || onsetTimes.length === 0) return tSec;
+                    for (let i = 0; i < onsetTimes.length; i++) {
+                        const diff = Math.abs(onsetTimes[i] - tSec);
+                        if (diff <= 0.11) return onsetTimes[i];
+                        if (onsetTimes[i] > tSec + 0.12) break;
+                    }
+                    return tSec;
+                };
+
+                sections.forEach((sec, secIdx) => {
                     const secStart = Math.max(1.2, sec.startSec);
                     const secEnd = Math.min(duration - 1.5, sec.endSec);
                     if (secEnd <= secStart) return;
+
+                    // Add a stylish section callout caption at the start of major sections
+                    if (sec.callout && secStart < duration - 3) {
+                        objects.push({
+                            id: 'ai_lyric_' + objects.length,
+                            layerId: 'layer_lyrics',
+                            type: 'lyric_text',
+                            spriteId: null,
+                            text: sec.callout,
+                            hue: sec.energy > 0.75 ? secHue : accHue,
+                            warnDuration: 0,
+                            keyframes: [
+                                { time: Number(secStart.toFixed(2)), x: 50, y: 9, scale: 1, rotation: 0, opacity: 0.72, easing: 'easeOut', hazard: 'telegraph' },
+                                { time: Math.min(duration, Number((secStart + 2.4).toFixed(2))), x: 50, y: 9, scale: 1, rotation: 0, opacity: 0, easing: 'linear', hazard: 'telegraph' }
+                            ]
+                        });
+                    }
+
+                    // Drop Impact Signature: Cross-laser telegraph + shockwave ring right on the drop beat
+                    if (sec.energy >= 0.82 && secIdx > 0) {
+                        const dropT = Number(snapToAudioOnset(secStart).toFixed(2));
+                        objects.push({
+                            id: 'ai_drop_cross_' + objects.length,
+                            layerId: 'layer_lasers',
+                            type: 'cross_laser',
+                            spriteId: null,
+                            hue: compHue,
+                            warnDuration: 0.85,
+                            keyframes: [
+                                { time: dropT, x: 50, y: 50, scale: 1.2 * cfg.bulletScale, rotation: 45, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                { time: Math.min(duration, Number((dropT + 0.35).toFixed(2))), x: 50, y: 50, scale: 0.1, rotation: 45, opacity: 0, easing: 'linear', hazard: 'telegraph' }
+                            ]
+                        });
+                    }
 
                     const energyFactor = sec.energy >= 0.78 ? 1 : (sec.energy >= 0.45 ? 1.5 : 2);
                     const interval = Math.max(0.24, beatDur * cfg.beatsPerSpawn * energyFactor);
                     const travelDur = Math.max(0.85, (2.1 - sec.energy * 0.55) / cfg.speedMult);
 
                     for (let t = secStart; t < secEnd; t += interval) {
-                        const time = Number(t.toFixed(2));
+                        const alignedT = snapToAudioOnset(t);
+                        const time = Number(alignedT.toFixed(2));
                         const endT = Math.min(duration, Number((time + travelDur).toFixed(2)));
                         stepCount++;
 
+                        const primaryShape = motifShapes[stepCount % motifShapes.length] || 'diamond';
+                        const secondaryShape = motifShapes[(stepCount + 1) % motifShapes.length] || 'circle';
+
                         if (sec.hasLasers && stepCount % (sec.energy > 0.8 ? 4 : 6) === 0) {
                             const isHorizontal = stepCount % 2 === 0;
-                            const lanePos = 18 + ((stepCount * 23) % 64);
-                            const warnStart = Math.max(0, Number((time - 0.65).toFixed(2)));
+                            // Leave safe dodge corridors by alternating top/bottom or left/right lanes
+                            const lanePos = (stepCount % 4 < 2)
+                                ? 22 + ((stepCount * 17) % 24)
+                                : 54 + ((stepCount * 19) % 24);
+                            const warnStart = Math.max(0, Number((time - 0.7).toFixed(2)));
                             const endLaser = Math.min(duration, Number((time + 0.35).toFixed(2)));
 
                             objects.push({
@@ -4271,31 +4376,68 @@
                                 hue: secHue,
                                 keyframes: [
                                     { time: warnStart, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.4, rotation: isHorizontal ? 0 : 90, opacity: 0.45, easing: 'linear', hazard: 'telegraph' },
-                                    { time, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 1.25 * cfg.bulletScale, rotation: isHorizontal ? 0 : 90, opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                    { time, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 1.22 * cfg.bulletScale, rotation: isHorizontal ? 0 : 90, opacity: 1, easing: 'easeOut', hazard: 'active' },
                                     { time: endLaser, x: isHorizontal ? 50 : lanePos, y: isHorizontal ? lanePos : 50, scale: 0.1, rotation: isHorizontal ? 0 : 90, opacity: 0, easing: 'easeInOut', hazard: 'telegraph' }
                                 ]
                             });
                         }
 
-                        if (sec.hasRings && stepCount % 7 === 0) {
-                            const rx = 25 + ((stepCount * 31) % 50);
-                            const ry = 25 + ((stepCount * 17) % 50);
+                        if (sec.hasRings && stepCount % 6 === 0) {
+                            const rx = 24 + ((stepCount * 31) % 52);
+                            const ry = 24 + ((stepCount * 17) % 52);
                             objects.push({
                                 id: 'ai_ring_' + objects.length,
                                 layerId: 'layer_pulses',
-                                type: 'ring',
+                                type: stepCount % 12 === 0 ? 'hex_shield' : 'ring',
                                 spriteId: null,
                                 hue: accHue,
-                                warnDuration: 1.0,
+                                warnDuration: 0.95,
                                 keyframes: [
                                     { time, x: rx, y: ry, scale: 0.3, rotation: 0, opacity: 0.95, easing: 'easeOut', hazard: 'active' },
-                                    { time: Math.min(duration, Number((time + 1.15).toFixed(2))), x: rx, y: ry, scale: 5.4, rotation: 90, opacity: 0, easing: 'linear', hazard: 'telegraph' }
+                                    { time: Math.min(duration, Number((time + 1.15).toFixed(2))), x: rx, y: ry, scale: 5.2, rotation: 120, opacity: 0, easing: 'linear', hazard: 'telegraph' }
                                 ]
                             });
                         }
 
                         const pat = sec.pattern.toLowerCase();
-                        if (pat.includes('drop') || pat.includes('burst')) {
+                        if (pat.includes('hex_vortex') || pat.includes('vortex')) {
+                            // 4-arm rotating geometric vortex from arena center with clear dodge lanes
+                            const arms = 4;
+                            const baseAng = stepCount * 0.45;
+                            for (let a = 0; a < arms; a++) {
+                                const ang = baseAng + (a * Math.PI * 2) / arms;
+                                const endX = Math.max(-10, Math.min(110, 50 + Math.cos(ang) * 72));
+                                const endY = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 72));
+                                objects.push({
+                                    id: 'ai_vortex_' + objects.length,
+                                    layerId: 'layer_choreo',
+                                    type: a % 2 === 0 ? primaryShape : 'volt_bolt',
+                                    spriteId: null,
+                                    hue: a % 2 === 0 ? compHue : baseHue,
+                                    warnDuration: 0.85,
+                                    keyframes: [
+                                        { time, x: 50, y: 50, scale: 0.85 * cfg.bulletScale, rotation: Math.round((ang * 180) / Math.PI), opacity: 1, easing: 'easeOut', hazard: 'active' },
+                                        { time: endT, x: Math.round(endX), y: Math.round(endY), scale: 1.15 * cfg.bulletScale, rotation: Math.round((ang * 180) / Math.PI) + 270, opacity: 0.92, easing: 'linear', hazard: 'active' }
+                                    ]
+                                });
+                            }
+                        } else if (pat.includes('blade_cross')) {
+                            // Curved crescent blades & neon darts converging diagonally
+                            const fromTop = stepCount % 2 === 0;
+                            const startX = 15 + ((stepCount * 29) % 70);
+                            const endX = 100 - startX;
+                            objects.push({
+                                id: 'ai_blade_' + objects.length,
+                                layerId: 'layer_choreo',
+                                type: stepCount % 3 === 0 ? 'crescent_blade' : 'neon_arrow',
+                                spriteId: null,
+                                hue: secHue,
+                                keyframes: [
+                                    { time, x: startX, y: fromTop ? -6 : 106, scale: 1.15 * cfg.bulletScale, rotation: fromTop ? 90 : -90, opacity: 1, easing: 'easeInOut', hazard: 'active' },
+                                    { time: endT, x: endX, y: fromTop ? 106 : -6, scale: 1.15 * cfg.bulletScale, rotation: fromTop ? 450 : -450, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                ]
+                            });
+                        } else if (pat.includes('drop') || pat.includes('burst')) {
                             if (stepCount % 3 === 0) {
                                 const fromLeft = stepCount % 2 === 0;
                                 const yLane = 20 + ((stepCount * 19) % 60);
@@ -4311,13 +4453,13 @@
                                     ]
                                 });
                             }
-                            const angles = [-0.55, 0, 0.55];
+                            const angles = [-0.58, 0, 0.58];
                             angles.forEach((ang, idx) => {
-                                const targetX = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 80));
+                                const targetX = Math.max(-10, Math.min(110, 50 + Math.sin(ang) * 82));
                                 objects.push({
                                     id: 'ai_drop_' + objects.length,
                                     layerId: 'layer_streams',
-                                    type: idx === 1 ? 'diamond' : 'circle',
+                                    type: idx === 1 ? primaryShape : secondaryShape,
                                     spriteId: null,
                                     hue: idx === 1 ? accHue : baseHue,
                                     keyframes: [
@@ -4333,7 +4475,7 @@
                             objects.push({
                                 id: 'ai_spiral_' + objects.length,
                                 layerId: 'layer_streams',
-                                type: 'diamond',
+                                type: primaryShape,
                                 spriteId: null,
                                 hue: accHue,
                                 warnDuration: 0.85,
@@ -4348,7 +4490,7 @@
                             objects.push({
                                 id: 'ai_sweep_' + objects.length,
                                 layerId: 'layer_streams',
-                                type: 'diamond',
+                                type: primaryShape,
                                 spriteId: null,
                                 hue: baseHue,
                                 keyframes: [
@@ -4361,7 +4503,7 @@
                             objects.push({
                                 id: 'ai_pincer_' + objects.length,
                                 layerId: 'layer_streams',
-                                type: 'diamond',
+                                type: secondaryShape,
                                 spriteId: null,
                                 hue: accHue,
                                 keyframes: [
@@ -4370,18 +4512,20 @@
                                 ]
                             });
                         } else {
-                            const x1 = 15 + ((stepCount * 17) % 35);
+                            // Sine-wave dual rain stream with guaranteed safe gap
+                            const waveShift = Math.sin(stepCount * 0.55) * 18;
+                            const x1 = Math.max(10, Math.min(44, 26 + waveShift));
                             const x2 = 100 - x1;
                             [x1, x2].forEach((xp, idx) => {
                                 objects.push({
                                     id: 'ai_rain_' + objects.length,
                                     layerId: 'layer_streams',
-                                    type: idx === 0 ? 'circle' : 'diamond',
+                                    type: idx === 0 ? secondaryShape : primaryShape,
                                     spriteId: null,
                                     hue: idx === 0 ? baseHue : accHue,
                                     keyframes: [
-                                        { time, x: xp, y: -5, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
-                                        { time: endT, x: xp, y: 106, scale: cfg.bulletScale, rotation: 180, opacity: 0.95, easing: 'linear', hazard: 'active' }
+                                        { time, x: Math.round(xp), y: -5, scale: cfg.bulletScale, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' },
+                                        { time: endT, x: Math.round(xp), y: 106, scale: cfg.bulletScale, rotation: 180, opacity: 0.95, easing: 'linear', hazard: 'active' }
                                     ]
                                 });
                             });
@@ -4398,7 +4542,7 @@
                     duration,
                     reward: Math.min(250, Math.max(120, Math.round(duration * 0.9))),
                     checkpoints,
-                    desc: `AI-choreographed full-song chart (${mood}) for "${resolvedTitle}" by ${resolvedArtist} at ${bpm} BPM.`,
+                    desc: `Smart AI-choreographed full-song chart (${mood}) for "${resolvedTitle}" by ${resolvedArtist} at ${bpm} BPM.`,
                     customAudioDataUrl: customAudioDataUrl || null,
                     youtubeVideoId: youtubeVideoId || null,
                     customSprites: [],
@@ -6161,6 +6305,76 @@
 
                 this.clearActiveHazards();
                 this.updateHpHud();
+                this.renderHudCheckpointMarkers();
+                this.updateHudProgressMarker(startTime / Math.max(10, this.selectedTrack.duration || 60), 0);
+            }
+
+            renderHudCheckpointMarkers() {
+                const container = document.getElementById('hudCheckpointMarkers');
+                if (!container) return;
+                container.innerHTML = '';
+                const cps = this.selectedTrack?.checkpoints || [];
+                cps.forEach(cp => {
+                    const pct = Math.max(0, Math.min(100, cp * 100));
+                    const isPassed = this.savedCheckpointTime >= cp * (this.selectedTrack?.duration || 60) - 0.05;
+                    const marker = document.createElement('div');
+                    marker.dataset.cp = String(cp);
+                    marker.style.left = `${pct}%`;
+                    marker.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex flex-col items-center';
+                    marker.innerHTML = `
+                        <div class="w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 border transition-all duration-200 ${
+                            isPassed
+                                ? 'bg-emerald-400 border-white shadow-[0_0_10px_#34d399]'
+                                : 'bg-cyan-300 border-black shadow-[0_0_8px_#22d3ee]'
+                        }"></div>
+                    `;
+                    container.appendChild(marker);
+                });
+            }
+
+            updateHudProgressMarker(ratio, dt = 0) {
+                const clampedRatio = Math.max(0, Math.min(1, ratio));
+                const markerWrap = document.getElementById('hudPlayerProgressMarker');
+                if (markerWrap) {
+                    markerWrap.style.left = `${clampedRatio * 100}%`;
+                }
+
+                // Refresh checkpoint node colors if a new checkpoint was activated
+                const markersContainer = document.getElementById('hudCheckpointMarkers');
+                if (markersContainer) {
+                    const duration = Math.max(10, this.selectedTrack?.duration || 60);
+                    markersContainer.querySelectorAll('[data-cp]').forEach(el => {
+                        const cp = parseFloat(el.dataset.cp || '0');
+                        const diamond = el.firstElementChild;
+                        if (!diamond) return;
+                        const isPassed = this.savedCheckpointTime >= cp * duration - 0.05;
+                        diamond.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 rotate-45 border transition-all duration-200 ${
+                            isPassed
+                                ? 'bg-emerald-400 border-white shadow-[0_0_10px_#34d399]'
+                                : 'bg-cyan-300 border-black shadow-[0_0_8px_#22d3ee]'
+                        }`;
+                    });
+                }
+
+                // Render continuously spinning mini-avatar on the progress bar
+                const iconCanvas = document.getElementById('hudPlayerIconCanvas');
+                if (!iconCanvas) return;
+                this._hudIconSpinAngle = ((this._hudIconSpinAngle || 0) + dt * 3.8) % (Math.PI * 2);
+                const ictx = iconCanvas.getContext('2d');
+                ictx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);
+                ictx.save();
+                ictx.translate(iconCanvas.width * 0.5, iconCanvas.height * 0.5);
+                ictx.rotate(this._hudIconSpinAngle);
+                this.drawAvatarIcon(
+                    ictx,
+                    0,
+                    0,
+                    7.5,
+                    this.profile.equippedShape,
+                    this.getEquippedAccessoryList(),
+                    this.profile.playerHue
+                );
+                ictx.restore();
             }
 
             clearActiveHazards() {
@@ -6979,6 +7193,11 @@
                     } else {
                         const u = Math.max(0, Math.min(1, 1 - this.rewindTimer / 0.75));
                         this.levelTime = this.rewindStartTime + (this.savedCheckpointTime - this.rewindStartTime) * u;
+                        const rwDuration = Math.max(10, this.selectedTrack.duration || 60);
+                        const rwPct = Math.min(100, Math.max(0, (this.levelTime / rwDuration) * 100));
+                        document.getElementById('hudProgressPct').textContent = `${Math.floor(rwPct)}%`;
+                        document.getElementById('hudProgressFill').style.width = `${rwPct}%`;
+                        this.updateHudProgressMarker(rwPct / 100, -dt * 2.5);
                         if (this.rewindTimer <= 0) {
                             const overlay = document.getElementById('rewindOverlay');
                             overlay.classList.add('hidden');
@@ -7000,6 +7219,7 @@
 
                 if (this.state === 'INTRO_TRANSITION') {
                     this.updatePlayerMovement(dt);
+                    this.updateHudProgressMarker(0, dt);
                     return;
                 }
 
@@ -7054,11 +7274,11 @@
                         this.checkpointLines.splice(i, 1);
                     }
                 }
-
-                // Update Progress HUD
+                // Update Progress HUD & Spinning Avatar Indicator
                 const pct = Math.min(100, (this.levelTime / duration) * 100);
                 document.getElementById('hudProgressPct').textContent = `${Math.floor(pct)}%`;
                 document.getElementById('hudProgressFill').style.width = `${pct}%`;
+                this.updateHudProgressMarker(pct / 100, dt);
 
                 if (this.levelTime >= duration) {
                     this.completeStage();
