@@ -175,6 +175,61 @@
             border-radius: 999px;
         }
 
+        /* Smooth Screen & Modal Entrance Animations */
+        .screen-enter {
+            animation: screenFadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes screenFadeSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.975);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .modal-pop-in {
+            animation: modalPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes modalPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.92) translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Staggered Menu Button Entrance */
+        #menuScreen.screen-enter .menu-stagger {
+            opacity: 0;
+            animation: menuBtnSlide 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        #menuScreen.screen-enter .menu-stagger:nth-child(1) { animation-delay: 0.04s; }
+        #menuScreen.screen-enter .menu-stagger:nth-child(2) { animation-delay: 0.09s; }
+        #menuScreen.screen-enter .menu-stagger:nth-child(3) { animation-delay: 0.14s; }
+        #menuScreen.screen-enter .menu-stagger:nth-child(4) { animation-delay: 0.19s; }
+        #menuScreen.screen-enter .menu-stagger:nth-child(5) { animation-delay: 0.24s; }
+
+        @keyframes menuBtnSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
         /* Hue Slider */
         input[type="range"].hue-slider {
             -webkit-appearance: none;
@@ -259,19 +314,19 @@
         </div>
 
         <div class="w-full max-w-sm flex flex-col gap-3">
-            <button id="btnMenuPlay" class="vapor-btn py-4 px-6 rounded-2xl font-display font-black text-lg sm:text-xl tracking-widest">
+            <button id="btnMenuPlay" class="menu-stagger vapor-btn py-4 px-6 rounded-2xl font-display font-black text-lg sm:text-xl tracking-widest">
                 ▶ PLAY TRACKS
             </button>
-            <button id="btnMenuParty" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+            <button id="btnMenuParty" class="menu-stagger vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
                 ◈ PARTY CO-OP
             </button>
-            <button id="btnMenuCustomize" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+            <button id="btnMenuCustomize" class="menu-stagger vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
                 ✦ CUSTOMIZE & SHOP
             </button>
-            <button id="btnMenuEditor" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+            <button id="btnMenuEditor" class="menu-stagger vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
                 ✎ LEVEL EDITOR
             </button>
-            <button id="btnMenuSettings" class="vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
+            <button id="btnMenuSettings" class="menu-stagger vapor-btn py-3.5 px-6 rounded-2xl font-display font-bold text-base tracking-wider">
                 ⚙ SETTINGS
             </button>
         </div>
@@ -408,12 +463,33 @@
                 <div class="p-4 rounded-2xl bg-black/40 border border-amber-400/25 flex items-center justify-between gap-4">
                     <div>
                         <h3 class="font-display font-bold text-base text-white">RESET DATA</h3>
-                        <p class="text-xs text-amber-200/75 mt-0.5">Clears custom imported levels and restores default yellow scheme</p>
+                        <p class="text-xs text-amber-200/75 mt-0.5">Resets Beatcoins, unlocked shapes & accessories, custom levels, and theme</p>
                     </div>
                     <button id="btnResetData" class="vapor-btn px-4 py-2.5 rounded-xl font-display font-bold text-xs tracking-widest border-red-400/80 text-red-200">
                         RESET
                     </button>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         RESET DATA CONFIRMATION MODAL
+         ========================================================= -->
+    <section id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 neon-border border-red-400/70 text-center flex flex-col gap-4">
+            <div class="text-[11px] font-display tracking-[0.35em] text-red-400 uppercase">PERMANENT ACTION</div>
+            <h3 class="font-display font-black text-2xl sm:text-3xl text-white tracking-wider">RESET ALL DATA?</h3>
+            <p class="text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+                Are you sure you want to reset all saved data? This will erase your <span class="text-amber-300 font-bold">Beatcoins</span> (back to 100 BC), all <span class="text-amber-300 font-bold">unlocked shapes & accessories</span>, custom levels, and theme settings.
+            </p>
+            <div class="flex gap-3 mt-2">
+                <button id="btnCancelResetData" class="vapor-btn flex-1 py-3 rounded-xl font-display font-bold text-xs sm:text-sm tracking-wider">
+                    CANCEL
+                </button>
+                <button id="btnConfirmResetData" class="vapor-btn flex-1 py-3 rounded-xl font-display font-black text-xs sm:text-sm tracking-wider border-red-400 text-red-200">
+                    YES, RESET ALL
+                </button>
             </div>
         </div>
     </section>
@@ -433,6 +509,23 @@
 
             <div class="my-4 relative w-44 h-44 rounded-3xl bg-black/60 border border-amber-400/30 flex items-center justify-center">
                 <canvas id="avatarPreviewCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Selected Preview Item Info & Purchase / Equip Action Button -->
+            <div class="w-full p-3.5 rounded-2xl bg-black/45 border border-amber-400/25 flex flex-col gap-2 mb-3">
+                <div class="flex items-center justify-between text-[10px] font-display tracking-widest text-amber-200/75">
+                    <span id="previewItemCategory">CORE SHAPE</span>
+                    <span id="previewItemStatus" class="text-emerald-300 font-bold">EQUIPPED</span>
+                </div>
+                <div id="previewItemName" class="font-display font-black text-base text-white tracking-wide truncate">
+                    SQUARE
+                </div>
+                <div id="equippedSlotsBadge" class="text-[10px] font-display tracking-wider text-amber-200/75">
+                    ACCESSORY SLOTS: 0 / 3
+                </div>
+                <button id="btnPreviewAction" class="vapor-btn w-full py-2.5 px-4 rounded-xl font-display font-black text-xs tracking-widest mt-0.5">
+                    EQUIPPED
+                </button>
             </div>
 
             <div class="w-full">
@@ -662,6 +755,10 @@
                     <span class="text-[10px] font-display text-amber-300">SEC</span>
                     <input id="edTrackDuration" type="number" min="15" max="300" value="60" class="bg-transparent font-display font-bold text-xs text-white w-12 text-center outline-none">
                 </div>
+                <div class="flex items-center gap-1 bg-black/60 px-2 py-1 rounded-lg border border-amber-400/30" title="Beatcoin Reward on Clear (Max 250 BC)">
+                    <span class="text-[10px] font-display text-amber-300">REWARD BC</span>
+                    <input id="edTrackReward" type="number" min="0" max="250" step="5" value="100" class="bg-transparent font-display font-bold text-xs text-white w-12 text-center outline-none">
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -703,8 +800,16 @@
                     <button data-spawn-type="circle" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">● ORB BULLET</button>
                     <button data-spawn-type="diamond" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">◆ DIAMOND SHARD</button>
                     <button data-spawn-type="laser" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">━ LASER BEAM</button>
+                    <button data-spawn-type="cross_laser" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">╋ CROSS BEAM</button>
                     <button data-spawn-type="ring" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">◎ PULSE RING</button>
                     <button data-spawn-type="gear" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⚙ SPIKE GEAR</button>
+                    <button data-spawn-type="spike_wall" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">▲ SPIKE BARRIER</button>
+                    <button data-spawn-type="star_burst" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">★ STAR BURST</button>
+                    <button data-spawn-type="hex_shield" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⬡ HEX BARRIER</button>
+                    <button data-spawn-type="crescent_blade" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">☾ CRESCENT BLADE</button>
+                    <button data-spawn-type="volt_bolt" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">⚡ VOLT BOLT</button>
+                    <button data-spawn-type="neon_arrow" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">➤ DART ARROW</button>
+                    <button data-spawn-type="bumper_block" class="ed-spawn-btn vapor-btn py-1.5 px-2 rounded-lg font-display font-bold text-[11px] text-left">■ HAZARD BLOCK</button>
                 </div>
 
                 <div class="border-t border-amber-400/20 pt-2 mt-1">
@@ -1174,16 +1279,37 @@
             { id: 'star5', name: '5-Point Star', cost: 80 },
             { id: 'star4', name: '4-Point Star', cost: 110 },
             { id: 'diamond', name: 'Diamond', cost: 140 },
-            { id: 'ninja', name: 'Inverted Star', cost: 200 }
+            { id: 'xshape', name: 'X-Cross', cost: 165 },
+            { id: 'hexagon', name: 'Hexagon', cost: 185 },
+            { id: 'octagon', name: 'Octagon', cost: 205 },
+            { id: 'crescent', name: 'Crescent Moon', cost: 230 },
+            { id: 'heart', name: 'Pulse Heart', cost: 260 },
+            { id: 'bolt', name: 'Volt Bolt', cost: 290 },
+            { id: 'gearcore', name: 'Cyber Gear', cost: 325 }
         ];
 
         const ACCESSORIES_CATALOG = [
-            { id: 'none', name: 'None', cost: 0 },
-            { id: 'crown', name: 'Cyber Crown', cost: 90 },
-            { id: 'halo', name: 'Neon Halo', cost: 120 },
-            { id: 'visor', name: 'Shades Visor', cost: 150 },
-            { id: 'horns', name: 'Synth Horns', cost: 180 },
-            { id: 'orbit', name: 'Orbiting Bit', cost: 220 }
+            { id: 'none', name: 'Clear All', cost: 0, slot: 'none', slotLabel: 'CLEAR' },
+            { id: 'partyhat', name: 'Party Hat', cost: 60, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'tophat', name: 'Top Hat', cost: 85, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'crown', name: 'Cyber Crown', cost: 90, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'catears', name: 'Neon Cat Ears', cost: 100, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'bowtie', name: 'Dapper Bowtie', cost: 110, slot: 'neck', slotLabel: 'NECK / WAIST' },
+            { id: 'halo', name: 'Neon Halo', cost: 120, slot: 'aura', slotLabel: 'AURA' },
+            { id: 'ushanka', name: 'Winter Ushanka', cost: 130, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'fez', name: 'Mystic Fez', cost: 140, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'visor', name: 'Shades Visor', cost: 150, slot: 'face', slotLabel: 'FACE' },
+            { id: 'googly', name: 'Googly Eyes', cost: 160, slot: 'face', slotLabel: 'FACE' },
+            { id: 'monocle', name: 'Gold Monocle', cost: 170, slot: 'face', slotLabel: 'FACE' },
+            { id: 'horns', name: 'Synth Horns', cost: 180, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'cowboy', name: 'Sheriff Hat', cost: 195, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'scarf', name: 'Cozy Scarf', cost: 210, slot: 'neck', slotLabel: 'NECK / WAIST' },
+            { id: 'orbit', name: 'Orbiting Bit', cost: 220, slot: 'aura', slotLabel: 'AURA' },
+            { id: 'plunger', name: 'Head Plunger', cost: 240, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'banana', name: 'Banana Peel', cost: 260, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'flamingo', name: 'Flamingo Float', cost: 300, slot: 'neck', slotLabel: 'NECK / WAIST' },
+            { id: 'icecream', name: 'Waffle Cone', cost: 340, slot: 'head', slotLabel: 'HEAD' },
+            { id: 'painter', name: 'Painter Badge', cost: 400, slot: 'badge', slotLabel: 'BADGE' }
         ];
 
         /* =========================================================================
@@ -1532,6 +1658,9 @@
 
                 if (step % 4 === 0) {
                     this.playKick(time, p);
+                    if (window.beatwave) {
+                        window.beatwave.beatPulse = 1.0;
+                    }
                 }
                 if (step % 8 === 4) {
                     this.playNoise(time, 0.11, 0.14);
@@ -1886,6 +2015,10 @@
                 document.getElementById('edTrackAuthor').value = this.level.author;
                 document.getElementById('edTrackBpm').value = this.level.bpm;
                 document.getElementById('edTrackDuration').value = this.level.duration;
+                const clampedReward = Math.max(0, Math.min(250, Math.round(Number(this.level.reward ?? 100))));
+                this.level.reward = clampedReward;
+                const rewardInput = document.getElementById('edTrackReward');
+                if (rewardInput) rewardInput.value = clampedReward;
                 const audioBadge = document.getElementById('edAudioBadge');
                 if (this.level.youtubeVideoId) {
                     audioBadge.textContent = `YOUTUBE AUDIO (${this.level.youtubeVideoId})`;
@@ -1918,6 +2051,15 @@
                 document.getElementById('edTrackDuration').addEventListener('change', (e) => {
                     this.level.duration = Math.max(15, Math.min(300, parseInt(e.target.value, 10) || 60));
                     this.resizeCanvases();
+                });
+                document.getElementById('edTrackReward').addEventListener('change', (e) => {
+                    const raw = parseInt(e.target.value, 10);
+                    const val = Number.isNaN(raw) ? 100 : Math.max(0, Math.min(250, raw));
+                    this.level.reward = val;
+                    e.target.value = val;
+                    if (raw > 250) {
+                        this.game.showToast('CUSTOM REWARD CAPPED AT 250 BC');
+                    }
                 });
 
                 // Custom Audio File Import
@@ -2328,20 +2470,20 @@
                 this.level.customSprites.push(sprite);
                 this.preloadSpriteImage(sprite);
                 this.renderCustomSpritePalette();
-                this.spawnObject('custom_sprite', sprite.id);
-                this.game.showToast(`SAVED SPRITE: ${name.toUpperCase()}`);
+                this.game.showToast(`ADDED SPRITE: ${name.toUpperCase()}`);
             }
 
-            preloadSpriteImage(sprite) {
-                if (!sprite || this.spriteImages.has(sprite.id)) return;
+            preloadSpriteImage(spr) {
+                if (!spr || this.spriteImages.has(spr.id)) return;
                 const img = new Image();
-                img.src = sprite.dataUrl;
-                this.spriteImages.set(sprite.id, img);
+                img.src = spr.dataUrl;
+                this.spriteImages.set(spr.id, img);
             }
 
             renderCustomSpritePalette() {
                 const list = document.getElementById('edCustomSpriteList');
-                if (this.level.customSprites.length === 0) {
+                if (!list) return;
+                if (!this.level.customSprites || this.level.customSprites.length === 0) {
                     list.innerHTML = `<div class="col-span-full text-[10px] text-amber-200/60 italic">No custom sprites yet</div>`;
                     return;
                 }
@@ -2709,12 +2851,12 @@
                     }
                     this.updateInspector();
                 }
-
                 const curM = String(Math.floor(this.currentTime / 60)).padStart(2, '0');
                 const curS = (this.currentTime % 60).toFixed(2).padStart(5, '0');
                 const totM = String(Math.floor(this.level.duration / 60)).padStart(2, '0');
                 const totS = (this.level.duration % 60).toFixed(2).padStart(5, '0');
-                document.getElementById('edTimelineClock').textContent = `${curM}:${curS} / ${totM}:${totS}`;
+                const clockEl = document.getElementById('edTimelineClock');
+                if (clockEl) clockEl.textContent = `${curM}:${curS} / ${totM}:${totS}`;
             }
 
             render() {
@@ -2731,35 +2873,18 @@
                 ctx.fillStyle = `hsl(${hue}, 58%, 6%)`;
                 ctx.fillRect(0, 0, w, h);
 
-                ctx.strokeStyle = `hsla(${hue}, 90%, 50%, 0.12)`;
+                ctx.strokeStyle = `hsla(${hue}, 90%, 50%, 0.14)`;
                 ctx.lineWidth = 1;
-                for (let x = 0; x < w; x += 48) {
+                for (let x = 0; x <= w; x += w / 10) {
                     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
                 }
-                for (let y = 0; y < h; y += 48) {
+                for (let y = 0; y <= h; y += h / 10) {
                     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
                 }
 
                 this.level.objects.forEach(obj => {
                     const layer = this.level.layers.find(l => l.id === obj.layerId);
                     if (layer && !layer.visible) return;
-
-                    if (obj.id === this.selectedObjId && obj.keyframes.length > 1) {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
-                        ctx.setLineDash([5, 5]);
-                        ctx.lineWidth = 1.5;
-                        ctx.beginPath();
-                        obj.keyframes.forEach((k, idx) => {
-                            const kx = (k.x / 100) * w;
-                            const ky = (k.y / 100) * h;
-                            if (idx === 0) ctx.moveTo(kx, ky);
-                            else ctx.lineTo(kx, ky);
-                        });
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-
                     const st = this.evaluateObjectAtTime(obj, this.currentTime);
                     if (!st) return;
 
@@ -2769,18 +2894,18 @@
                 });
             }
 
-            drawEditorObstacle(ctx, obj, st, x, y, arenaW, isSelected = false) {
+            drawEditorObstacle(ctx, obj, st, ox, oy, arenaW, isSelected) {
                 ctx.save();
-                ctx.translate(x, y);
+                ctx.translate(ox, oy);
                 ctx.rotate((st.rotation * Math.PI) / 180);
                 ctx.scale(st.scale, st.scale);
-                ctx.globalAlpha = Math.max(0.1, st.opacity * (st.hazard === 'telegraph' ? 0.38 : 1));
+                ctx.globalAlpha = st.hazard === 'telegraph' ? st.opacity * 0.38 : st.opacity;
 
-                const color = `hsl(${obj.hue ?? 45}, 100%, 56%)`;
-                ctx.fillStyle = color;
-                ctx.strokeStyle = color;
-                ctx.shadowColor = color;
-                ctx.shadowBlur = 12;
+                const col = `hsl(${obj.hue ?? 45}, 100%, 56%)`;
+                ctx.fillStyle = col;
+                ctx.strokeStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = st.hazard === 'telegraph' ? 0 : 12;
 
                 if (obj.type === 'circle') {
                     ctx.beginPath();
@@ -2793,6 +2918,12 @@
                     ctx.fillRect(-arenaW, -8, arenaW * 2, 16);
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(-arenaW, -3, arenaW * 2, 6);
+                } else if (obj.type === 'cross_laser') {
+                    ctx.fillRect(-arenaW, -7, arenaW * 2, 14);
+                    ctx.fillRect(-7, -arenaW, 14, arenaW * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-arenaW, -2.5, arenaW * 2, 5);
+                    ctx.fillRect(-2.5, -arenaW, 5, arenaW * 2);
                 } else if (obj.type === 'ring') {
                     ctx.lineWidth = 5;
                     ctx.beginPath();
@@ -2808,6 +2939,77 @@
                     }
                     ctx.closePath();
                     ctx.fill();
+                } else if (obj.type === 'spike_wall') {
+                    // Horizontal spiked bar obstacle
+                    ctx.fillRect(-68, -7, 136, 14);
+                    for (let sx = -60; sx <= 60; sx += 20) {
+                        ctx.beginPath();
+                        ctx.moveTo(sx - 8, -7);
+                        ctx.lineTo(sx, -21);
+                        ctx.lineTo(sx + 8, -7);
+                        ctx.moveTo(sx - 8, 7);
+                        ctx.lineTo(sx, 21);
+                        ctx.lineTo(sx + 8, 7);
+                        ctx.fill();
+                    }
+                } else if (obj.type === 'star_burst') {
+                    ctx.beginPath();
+                    for (let i = 0; i < 12; i++) {
+                        const r = i % 2 === 0 ? 24 : 9;
+                        const a = (i / 12) * Math.PI * 2;
+                        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'hex_shield') {
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i / 6) * Math.PI * 2;
+                        const hx = Math.cos(a) * 34;
+                        const hy = Math.sin(a) * 34;
+                        if (i === 0) ctx.moveTo(hx, hy);
+                        else ctx.lineTo(hx, hy);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                } else if (obj.type === 'crescent_blade') {
+                    const R = 22;
+                    const d = 12;
+                    const r = 19;
+                    const xInt = (R * R - r * r + d * d) / (2 * d);
+                    const yInt = Math.sqrt(Math.max(0, R * R - xInt * xInt));
+                    const outerAngle = Math.atan2(yInt, xInt);
+                    const innerAngle = Math.atan2(yInt, xInt - d);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, R, outerAngle, -outerAngle, false);
+                    ctx.arc(d, 0, r, -innerAngle, innerAngle, true);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'volt_bolt') {
+                    ctx.beginPath();
+                    ctx.moveTo(4, -22);
+                    ctx.lineTo(-14, 2);
+                    ctx.lineTo(-2, 2);
+                    ctx.lineTo(-6, 22);
+                    ctx.lineTo(14, -2);
+                    ctx.lineTo(2, -2);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'neon_arrow') {
+                    ctx.beginPath();
+                    ctx.moveTo(22, 0);
+                    ctx.lineTo(-14, -14);
+                    ctx.lineTo(-7, 0);
+                    ctx.lineTo(-14, 14);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (obj.type === 'bumper_block') {
+                    ctx.fillRect(-20, -20, 40, 40);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-14, -14, 28, 28);
                 } else if (obj.type === 'custom_sprite') {
                     const spr = (this.level.customSprites || []).find(s => s.id === obj.spriteId);
                     if (spr) {
@@ -2912,6 +3114,7 @@
             }
 
             exportLevelObject() {
+                const clampedReward = Math.max(0, Math.min(250, Math.round(Number(this.level.reward ?? 100))));
                 return JSON.parse(JSON.stringify({
                     id: this.level.id || ('custom_' + Date.now()),
                     title: this.level.title,
@@ -2919,7 +3122,7 @@
                     difficulty: 'CUSTOM',
                     bpm: this.level.bpm,
                     duration: this.level.duration,
-                    reward: 100,
+                    reward: clampedReward,
                     checkpoints: this.level.checkpoints,
                     desc: this.level.youtubeVideoId
                         ? `Custom Beatwave level synced to YouTube (${this.level.youtubeVideoId}).`
@@ -2937,7 +3140,8 @@
             loadLevelObject(data) {
                 this.level = {
                     ...this.createDefaultLevel(),
-                    ...data
+                    ...data,
+                    reward: Math.max(0, Math.min(250, Math.round(Number(data?.reward ?? 100))))
                 };
                 this.selectedLayerId = this.level.layers[0]?.id || 'layer_1';
                 this.selectedObjId = null;
@@ -3475,7 +3679,7 @@
                     difficulty: 'CUSTOM',
                     bpm,
                     duration,
-                    reward: Math.max(120, Math.round(duration * 0.9)),
+                    reward: Math.min(250, Math.max(120, Math.round(duration * 0.9))),
                     checkpoints,
                     desc: `AI-choreographed full-song chart (${mood}) for "${resolvedTitle}" by ${resolvedArtist} at ${bpm} BPM.`,
                     customAudioDataUrl: customAudioDataUrl || null,
@@ -3522,9 +3726,13 @@
                     beatcoins: 100,
                     playerHue: 190,
                     equippedShape: 'square',
-                    equippedAccessory: 'none',
+                    equippedAccessories: [],
                     unlockedShapes: ['square', 'circle', 'pentagon', 'triangle'],
                     unlockedAccessories: ['none']
+                };
+                this.previewSelection = {
+                    type: 'shape', // 'shape' | 'accessory'
+                    id: 'square'
                 };
                 this.loadSavedData();
 
@@ -3625,6 +3833,21 @@
                     if (rawProfile) {
                         const parsed = JSON.parse(rawProfile);
                         this.profile = { ...this.profile, ...parsed };
+                        if (this.profile.equippedShape === 'ninja') {
+                            this.profile.equippedShape = 'xshape';
+                        }
+                        if (Array.isArray(this.profile.unlockedShapes)) {
+                            this.profile.unlockedShapes = this.profile.unlockedShapes.map(s => s === 'ninja' ? 'xshape' : s);
+                        }
+                        if (!Array.isArray(this.profile.equippedAccessories)) {
+                            const legacy = parsed.equippedAccessory && parsed.equippedAccessory !== 'none'
+                                ? [parsed.equippedAccessory]
+                                : [];
+                            this.profile.equippedAccessories = legacy;
+                        }
+                        this.profile.equippedAccessories = this.profile.equippedAccessories
+                            .filter(id => id && id !== 'none')
+                            .slice(0, 3);
                         ['square', 'circle', 'pentagon', 'triangle'].forEach(s => {
                             if (!this.profile.unlockedShapes.includes(s)) {
                                 this.profile.unlockedShapes.push(s);
@@ -3651,6 +3874,9 @@
             }
 
             registerCustomTrack(trackObj, persist = true) {
+                if (typeof trackObj.reward === 'number') {
+                    trackObj.reward = Math.max(0, Math.min(250, Math.round(trackObj.reward)));
+                }
                 const idx = this.customTracks.findIndex(t => t.id === trackObj.id);
                 if (idx >= 0) this.customTracks[idx] = trackObj;
                 else this.customTracks.push(trackObj);
@@ -3782,7 +4008,7 @@
                 screens.forEach(id => {
                     const el = document.getElementById(id);
                     el.classList.add('hidden');
-                    el.classList.remove('flex');
+                    el.classList.remove('flex', 'screen-enter');
                 });
             }
 
@@ -3791,6 +4017,8 @@
                 const el = document.getElementById(id);
                 el.classList.remove('hidden');
                 el.classList.add(displayType);
+                void el.offsetWidth; // Force reflow so entrance animation always replays cleanly
+                el.classList.add('screen-enter');
 
                 // Hide global top bar during active gameplay/editor/intro to prevent any UI overlap
                 const topBar = document.getElementById('topHudBar');
@@ -3807,8 +4035,10 @@
                     this.state = 'PAUSED';
                     this.synth.setMode('SILENT');
                     const modal = document.getElementById('pauseMenuModal');
-                    modal.classList.remove('hidden');
+                    modal.classList.remove('hidden', 'modal-pop-in');
                     modal.classList.add('flex');
+                    void modal.offsetWidth;
+                    modal.classList.add('modal-pop-in');
                     document.getElementById('btnPauseAudio').textContent = this.synth.muted ? 'AUDIO: OFF' : 'AUDIO: ON';
                 } else if (this.state === 'PAUSED') {
                     this.resumeGame();
@@ -3873,6 +4103,10 @@
                 document.getElementById('btnMenuCustomize').addEventListener('click', () => {
                     this.synth.ensureContext();
                     this.state = 'CUSTOMIZE';
+                    this.previewSelection = {
+                        type: 'shape',
+                        id: this.profile.equippedShape
+                    };
                     this.showScreen('customizeScreen', 'flex');
                     this.renderCustomizeShop();
                 });
@@ -3956,15 +4190,50 @@
                 });
 
                 document.getElementById('btnResetData').addEventListener('click', () => {
+                    const modal = document.getElementById('resetConfirmModal');
+                    modal.classList.remove('hidden', 'modal-pop-in');
+                    modal.classList.add('flex');
+                    void modal.offsetWidth;
+                    modal.classList.add('modal-pop-in');
+                });
+
+                document.getElementById('btnCancelResetData').addEventListener('click', () => {
+                    const modal = document.getElementById('resetConfirmModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                });
+
+                document.getElementById('btnConfirmResetData').addEventListener('click', () => {
                     this.customTracks = [];
                     this.settings.themeHue = 45;
                     this.settings.vhs = false;
                     this.selectedTrack = TRACKS[0];
+
+                    // Reset Beatcoins, owned shapes, accessories, and avatar hue
+                    this.profile = {
+                        beatcoins: 100,
+                        playerHue: 190,
+                        equippedShape: 'square',
+                        equippedAccessories: [],
+                        unlockedShapes: ['square', 'circle', 'pentagon', 'triangle'],
+                        unlockedAccessories: ['none']
+                    };
+                    const pHueSlider = document.getElementById('playerHueSlider');
+                    if (pHueSlider) pHueSlider.value = 190;
+                    const pHueLabel = document.getElementById('playerHueLabel');
+                    if (pHueLabel) pHueLabel.textContent = '190°';
+
                     this.applyThemeSettings();
+                    this.updateBeatcoinUI();
                     this.saveData();
                     this.renderTrackList();
                     this.refreshLobbyTrackDropdown();
-                    this.showToast('CUSTOM LEVELS & THEME RESET TO DEFAULT');
+                    this.renderCustomizeShop();
+
+                    const modal = document.getElementById('resetConfirmModal');
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    this.showToast('ALL PROGRESS, BEATCOINS & ITEMS RESET');
                 });
 
                 // Customize Hue Slider
@@ -3977,12 +4246,20 @@
                     this.saveData();
                 });
 
-                // Party Mode Controls
-                let hostPublic = true;
-                document.getElementById('btnToggleRoomPublic').addEventListener('click', () => {
-                    hostPublic = !hostPublic;
-                    document.getElementById('btnToggleRoomPublic').textContent = hostPublic ? 'PUBLIC' : 'PRIVATE';
+                // Customize Sidebar Purchase / Equip Action Button
+                document.getElementById('btnPreviewAction').addEventListener('click', () => {
+                    this.handlePreviewAction();
                 });
+
+                // Party Mode Hub Controls
+                let hostPublic = true;
+                const btnTogglePublic = document.getElementById('btnToggleRoomPublic');
+                if (btnTogglePublic) {
+                    btnTogglePublic.addEventListener('click', () => {
+                        hostPublic = !hostPublic;
+                        btnTogglePublic.textContent = hostPublic ? 'PUBLIC' : 'PRIVATE';
+                    });
+                }
 
                 document.getElementById('btnHostRoom').addEventListener('click', () => {
                     const maxP = parseInt(document.getElementById('hostMaxPlayers').value, 10);
@@ -4293,78 +4570,243 @@
             /* ---------------------------------------------------------------------
                CUSTOMIZATION SHOP & AVATAR RENDERER
                --------------------------------------------------------------------- */
+            getEquippedAccessoryList() {
+                return Array.isArray(this.profile.equippedAccessories) ? this.profile.equippedAccessories : [];
+            }
+
+            equipAccessoryWithSlotRules(accId) {
+                if (accId === 'none') {
+                    this.profile.equippedAccessories = [];
+                    return { ok: true, msg: 'UNEQUIPPED ALL ACCESSORIES' };
+                }
+                const target = ACCESSORIES_CATALOG.find(a => a.id === accId);
+                if (!target) return { ok: false, msg: 'ITEM NOT FOUND' };
+
+                const current = [...this.getEquippedAccessoryList()];
+                if (current.includes(accId)) {
+                    return { ok: true, msg: `${target.name.toUpperCase()} ALREADY EQUIPPED` };
+                }
+
+                // Remove any existing accessory in the same body area/slot (e.g., Head replaces Head)
+                const filtered = current.filter(existingId => {
+                    const existingItem = ACCESSORIES_CATALOG.find(a => a.id === existingId);
+                    return existingItem && existingItem.slot !== target.slot;
+                });
+
+                if (filtered.length >= 3) {
+                    return { ok: false, msg: 'MAX 3 ACCESSORIES! UNEQUIP ONE FIRST' };
+                }
+
+                filtered.push(accId);
+                this.profile.equippedAccessories = filtered;
+                const replaced = filtered.length <= current.length;
+                return {
+                    ok: true,
+                    msg: replaced
+                        ? `SWAPPED ${target.slotLabel} TO ${target.name.toUpperCase()}!`
+                        : `EQUIPPED ${target.name.toUpperCase()} (${filtered.length}/3)!`
+                };
+            }
+
+            unequipAccessory(accId) {
+                const target = ACCESSORIES_CATALOG.find(a => a.id === accId);
+                this.profile.equippedAccessories = this.getEquippedAccessoryList().filter(id => id !== accId);
+                return `UNEQUIPPED ${(target?.name || 'ACCESSORY').toUpperCase()}`;
+            }
+
+            updateCustomizeActionSidebar() {
+                const { type, id } = this.previewSelection;
+                const isShape = type === 'shape';
+                const catalog = isShape ? SHAPES_CATALOG : ACCESSORIES_CATALOG;
+                const item = catalog.find(i => i.id === id) || catalog[0];
+                const equippedList = this.getEquippedAccessoryList();
+
+                document.getElementById('equippedSlotsBadge').textContent = `ACCESSORY SLOTS: ${equippedList.length} / 3`;
+
+                const unlocked = isShape
+                    ? this.profile.unlockedShapes.includes(item.id)
+                    : this.profile.unlockedAccessories.includes(item.id);
+                const equipped = isShape
+                    ? this.profile.equippedShape === item.id
+                    : (item.id === 'none' ? equippedList.length === 0 : equippedList.includes(item.id));
+
+                document.getElementById('previewItemCategory').textContent = isShape
+                    ? 'CORE SHAPE'
+                    : `ACCESSORY • ${item.slotLabel || 'SLOT'}`;
+                document.getElementById('previewItemName').textContent = item.name.toUpperCase();
+
+                const statusEl = document.getElementById('previewItemStatus');
+                const actionBtn = document.getElementById('btnPreviewAction');
+
+                if (isShape) {
+                    if (equipped) {
+                        statusEl.textContent = 'EQUIPPED';
+                        statusEl.className = 'text-emerald-300 font-bold';
+                        actionBtn.textContent = '✓ EQUIPPED';
+                        actionBtn.disabled = true;
+                    } else if (unlocked) {
+                        statusEl.textContent = 'OWNED';
+                        statusEl.className = 'text-cyan-300 font-bold';
+                        actionBtn.textContent = 'EQUIP SHAPE';
+                        actionBtn.disabled = false;
+                    } else {
+                        statusEl.textContent = `${item.cost} BC`;
+                        statusEl.className = 'text-amber-300 font-bold';
+                        actionBtn.textContent = `PURCHASE (${item.cost} BC)`;
+                        actionBtn.disabled = this.profile.beatcoins < item.cost;
+                    }
+                    return;
+                }
+
+                // Accessory logic (up to 3 slots, 1 per body area)
+                if (item.id === 'none') {
+                    statusEl.textContent = `${equippedList.length}/3 USED`;
+                    statusEl.className = 'text-cyan-300 font-bold';
+                    actionBtn.textContent = equippedList.length === 0 ? 'NO ACCESSORIES EQUIPPED' : 'CLEAR ALL ACCESSORIES';
+                    actionBtn.disabled = equippedList.length === 0;
+                    return;
+                }
+
+                if (equipped) {
+                    statusEl.textContent = 'EQUIPPED';
+                    statusEl.className = 'text-emerald-300 font-bold';
+                    actionBtn.textContent = 'UNEQUIP ITEM';
+                    actionBtn.disabled = false;
+                } else if (unlocked) {
+                    const sameSlotItem = equippedList
+                        .map(eqId => ACCESSORIES_CATALOG.find(a => a.id === eqId))
+                        .find(a => a && a.slot === item.slot);
+                    const slotsFullWithoutSwap = !sameSlotItem && equippedList.length >= 3;
+
+                    statusEl.textContent = 'OWNED';
+                    statusEl.className = 'text-cyan-300 font-bold';
+                    if (slotsFullWithoutSwap) {
+                        actionBtn.textContent = 'SLOTS FULL (3/3)';
+                        actionBtn.disabled = true;
+                    } else if (sameSlotItem) {
+                        actionBtn.textContent = `SWAP ${item.slotLabel}`;
+                        actionBtn.disabled = false;
+                    } else {
+                        actionBtn.textContent = 'EQUIP ITEM';
+                        actionBtn.disabled = false;
+                    }
+                } else {
+                    statusEl.textContent = `${item.cost} BC`;
+                    statusEl.className = 'text-amber-300 font-bold';
+                    actionBtn.textContent = `PURCHASE (${item.cost} BC)`;
+                    actionBtn.disabled = this.profile.beatcoins < item.cost;
+                }
+            }
+
+            handlePreviewAction() {
+                const { type, id } = this.previewSelection;
+                const isShape = type === 'shape';
+                const catalog = isShape ? SHAPES_CATALOG : ACCESSORIES_CATALOG;
+                const item = catalog.find(i => i.id === id);
+                if (!item) return;
+
+                const unlocked = isShape
+                    ? this.profile.unlockedShapes.includes(item.id)
+                    : this.profile.unlockedAccessories.includes(item.id);
+
+                if (unlocked) {
+                    if (isShape) {
+                        this.profile.equippedShape = item.id;
+                        this.saveData();
+                        this.renderCustomizeShop();
+                        this.showToast(`EQUIPPED ${item.name.toUpperCase()}!`);
+                    } else {
+                        const isEquipped = this.getEquippedAccessoryList().includes(item.id);
+                        if (isEquipped) {
+                            const msg = this.unequipAccessory(item.id);
+                            this.saveData();
+                            this.renderCustomizeShop();
+                            this.showToast(msg);
+                        } else {
+                            const res = this.equipAccessoryWithSlotRules(item.id);
+                            this.saveData();
+                            this.renderCustomizeShop();
+                            this.showToast(res.msg);
+                        }
+                    }
+                } else if (this.profile.beatcoins >= item.cost) {
+                    this.profile.beatcoins -= item.cost;
+                    if (isShape) {
+                        this.profile.unlockedShapes.push(item.id);
+                        this.profile.equippedShape = item.id;
+                        this.synth.playSfx('coin');
+                        this.updateBeatcoinUI();
+                        this.saveData();
+                        this.renderCustomizeShop();
+                        this.showToast(`PURCHASED & EQUIPPED ${item.name.toUpperCase()}!`);
+                    } else {
+                        this.profile.unlockedAccessories.push(item.id);
+                        const res = this.equipAccessoryWithSlotRules(item.id);
+                        this.synth.playSfx('coin');
+                        this.updateBeatcoinUI();
+                        this.saveData();
+                        this.renderCustomizeShop();
+                        this.showToast(res.ok ? `PURCHASED & ${res.msg}` : `PURCHASED ${item.name.toUpperCase()}! (${res.msg})`);
+                    }
+                } else {
+                    this.showToast('NOT ENOUGH BEATCOINS!');
+                }
+            }
+
             renderCustomizeShop() {
                 const shapeGrid = document.getElementById('shapeGrid');
                 shapeGrid.innerHTML = '';
                 SHAPES_CATALOG.forEach(item => {
                     const unlocked = this.profile.unlockedShapes.includes(item.id);
                     const equipped = this.profile.equippedShape === item.id;
+                    const isPreviewing = this.previewSelection.type === 'shape' && this.previewSelection.id === item.id;
                     const card = document.createElement('button');
                     card.className = `p-3.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${
-                        equipped ? 'bg-amber-400/25 border-amber-300 neon-border' : 'bg-black/45 border-amber-400/25 hover:border-amber-300'
+                        isPreviewing
+                            ? 'bg-amber-400/25 border-amber-300 neon-border scale-[1.02]'
+                            : (equipped ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-black/45 border-amber-400/25 hover:border-amber-300')
                     }`;
                     card.innerHTML = `
                         <div class="font-display font-bold text-xs sm:text-sm text-white">${item.name}</div>
-                        <div class="text-[11px] font-display font-bold ${equipped ? 'text-emerald-300' : 'text-amber-300'}">
-                            ${equipped ? 'EQUIPPED' : (unlocked ? 'EQUIP' : `${item.cost} BC`)}
+                        <div class="text-[11px] font-display font-bold ${equipped ? 'text-emerald-300' : (unlocked ? 'text-cyan-300' : 'text-amber-300')}">
+                            ${equipped ? 'EQUIPPED' : (unlocked ? 'OWNED' : `${item.cost} BC`)}
                         </div>
                     `;
                     card.addEventListener('click', () => {
-                        if (unlocked) {
-                            this.profile.equippedShape = item.id;
-                            this.saveData();
-                            this.renderCustomizeShop();
-                        } else if (this.profile.beatcoins >= item.cost) {
-                            this.profile.beatcoins -= item.cost;
-                            this.profile.unlockedShapes.push(item.id);
-                            this.profile.equippedShape = item.id;
-                            this.synth.playSfx('coin');
-                            this.updateBeatcoinUI();
-                            this.saveData();
-                            this.renderCustomizeShop();
-                            this.showToast(`UNLOCKED ${item.name.toUpperCase()}!`);
-                        } else {
-                            this.showToast('NOT ENOUGH BEATCOINS!');
-                        }
+                        this.previewSelection = { type: 'shape', id: item.id };
+                        this.renderCustomizeShop();
                     });
                     shapeGrid.appendChild(card);
                 });
 
                 const accGrid = document.getElementById('accessoryGrid');
                 accGrid.innerHTML = '';
+                const equippedList = this.getEquippedAccessoryList();
                 ACCESSORIES_CATALOG.forEach(item => {
                     const unlocked = this.profile.unlockedAccessories.includes(item.id);
-                    const equipped = this.profile.equippedAccessory === item.id;
+                    const equipped = item.id === 'none' ? equippedList.length === 0 : equippedList.includes(item.id);
+                    const isPreviewing = this.previewSelection.type === 'accessory' && this.previewSelection.id === item.id;
                     const card = document.createElement('button');
-                    card.className = `p-3.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${
-                        equipped ? 'bg-amber-400/25 border-amber-300 neon-border' : 'bg-black/45 border-amber-400/25 hover:border-amber-300'
+                    card.className = `p-3.5 rounded-2xl border text-center flex flex-col items-center gap-1 transition ${
+                        isPreviewing
+                            ? 'bg-amber-400/25 border-amber-300 neon-border scale-[1.02]'
+                            : (equipped ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-black/45 border-amber-400/25 hover:border-amber-300')
                     }`;
                     card.innerHTML = `
+                        <div class="text-[9px] font-display tracking-widest text-amber-200/60">${item.slotLabel}</div>
                         <div class="font-display font-bold text-xs sm:text-sm text-white">${item.name}</div>
-                        <div class="text-[11px] font-display font-bold ${equipped ? 'text-emerald-300' : 'text-amber-300'}">
-                            ${equipped ? 'EQUIPPED' : (unlocked ? 'EQUIP' : `${item.cost} BC`)}
+                        <div class="text-[11px] font-display font-bold ${equipped ? 'text-emerald-300' : (unlocked ? 'text-cyan-300' : 'text-amber-300')}">
+                            ${item.id === 'none' ? 'RESET SLOTS' : (equipped ? 'EQUIPPED' : (unlocked ? 'OWNED' : `${item.cost} BC`))}
                         </div>
                     `;
                     card.addEventListener('click', () => {
-                        if (unlocked) {
-                            this.profile.equippedAccessory = item.id;
-                            this.saveData();
-                            this.renderCustomizeShop();
-                        } else if (this.profile.beatcoins >= item.cost) {
-                            this.profile.beatcoins -= item.cost;
-                            this.profile.unlockedAccessories.push(item.id);
-                            this.profile.equippedAccessory = item.id;
-                            this.synth.playSfx('coin');
-                            this.updateBeatcoinUI();
-                            this.saveData();
-                            this.renderCustomizeShop();
-                            this.showToast(`UNLOCKED ${item.name.toUpperCase()}!`);
-                        } else {
-                            this.showToast('NOT ENOUGH BEATCOINS!');
-                        }
+                        this.previewSelection = { type: 'accessory', id: item.id };
+                        this.renderCustomizeShop();
                     });
                     accGrid.appendChild(card);
                 });
+
+                this.updateCustomizeActionSidebar();
             }
 
             /* ---------------------------------------------------------------------
@@ -4973,15 +5415,22 @@
                     this.profile.beatcoins += 25;
                     this.updateBeatcoinUI();
                     this.saveData();
-                    this.synth.playSfx('coin');
-                    this.showToast('+25 BEATCOINS PLAYTIME REWARD!');
+                    this.showToast('+25 BEATCOINS FOR 5 MINS PLAYTIME!');
                 }
-                const remMins = String(Math.floor(this.playtimeRewardSeconds / 60)).padStart(2, '0');
-                const remSecs = String(Math.floor(this.playtimeRewardSeconds % 60)).padStart(2, '0');
-                document.getElementById('playtimeCountdown').textContent = `${remMins}:${remSecs}`;
+                const remMin = String(Math.floor(Math.max(0, this.playtimeRewardSeconds) / 60)).padStart(2, '0');
+                const remSec = String(Math.floor(Math.max(0, this.playtimeRewardSeconds) % 60)).padStart(2, '0');
+                const countdownEl = document.getElementById('playtimeCountdown');
+                if (countdownEl) countdownEl.textContent = `${remMin}:${remSec}`;
 
-                this.gridOffset = (this.gridOffset + dt * 95) % 60;
+                this.gridOffset = (this.gridOffset + dt * (95 + this.beatPulse * 65)) % 60;
                 this.beatPulse = Math.max(0, this.beatPulse - dt * 3.2);
+
+                // Keep a smooth fallback beat pulse synced to 104 BPM on menus even before audio is unmuted
+                if (this.synth.muted || !this.synth.ctx || this.synth.ctx.state !== 'running') {
+                    const menuBeatPhase = ((performance.now() / 1000) * (104 / 60)) % 1;
+                    const syntheticPulse = Math.pow(Math.max(0, 1 - menuBeatPhase * 2.4), 2);
+                    this.beatPulse = Math.max(this.beatPulse, syntheticPulse * 0.85);
+                }
 
                 for (let i = this.particles.length - 1; i >= 0; i--) {
                     const p = this.particles[i];
@@ -5060,7 +5509,8 @@
                 if (progress >= 1) {
                     this.state = 'STAGE_CLEAR';
                     this.synth.setMode('MENU');
-                    const reward = track.reward || 100;
+                    const rawReward = track.reward ?? 100;
+                    const reward = track.isCustomLevel ? Math.max(0, Math.min(250, Math.round(rawReward))) : rawReward;
                     this.profile.beatcoins += reward;
                     this.updateBeatcoinUI();
                     this.saveData();
@@ -5097,9 +5547,40 @@
                             if (perpDist < 8 * st.scale + this.player.size * 0.65) {
                                 this.damagePlayer();
                             }
-                        } else if (obj.type === 'ring') {
+                        } else if (obj.type === 'cross_laser') {
+                            const rad = (st.rotation * Math.PI) / 180;
+                            const dx = this.player.x - ox;
+                            const dy = this.player.y - oy;
+                            const perp1 = Math.abs(-dx * Math.sin(rad) + dy * Math.cos(rad));
+                            const perp2 = Math.abs(dx * Math.cos(rad) + dy * Math.sin(rad));
+                            const beamHalf = 7 * st.scale + this.player.size * 0.65;
+                            if (perp1 < beamHalf || perp2 < beamHalf) {
+                                this.damagePlayer();
+                            }
+                        } else if (obj.type === 'ring' || obj.type === 'hex_shield') {
                             const dist = Math.hypot(this.player.x - ox, this.player.y - oy);
-                            if (Math.abs(dist - 32 * st.scale) < 6 + this.player.size * 0.6) {
+                            const targetR = (obj.type === 'hex_shield' ? 34 : 32) * st.scale;
+                            if (Math.abs(dist - targetR) < 6 + this.player.size * 0.6) {
+                                this.damagePlayer();
+                            }
+                        } else if (obj.type === 'spike_wall') {
+                            const rad = (st.rotation * Math.PI) / 180;
+                            const dx = this.player.x - ox;
+                            const dy = this.player.y - oy;
+                            const localX = dx * Math.cos(rad) + dy * Math.sin(rad);
+                            const localY = -dx * Math.sin(rad) + dy * Math.cos(rad);
+                            if (Math.abs(localX) < 68 * st.scale + this.player.size * 0.55 &&
+                                Math.abs(localY) < 16 * st.scale + this.player.size * 0.55) {
+                                this.damagePlayer();
+                            }
+                        } else if (obj.type === 'bumper_block') {
+                            const rad = (st.rotation * Math.PI) / 180;
+                            const dx = this.player.x - ox;
+                            const dy = this.player.y - oy;
+                            const localX = dx * Math.cos(rad) + dy * Math.sin(rad);
+                            const localY = -dx * Math.sin(rad) + dy * Math.cos(rad);
+                            const half = 20 * st.scale + this.player.size * 0.6;
+                            if (Math.abs(localX) < half && Math.abs(localY) < half) {
                                 this.damagePlayer();
                             }
                         } else {
@@ -5262,7 +5743,8 @@
                         if (peer.eliminated) return;
                         const px = peer.nx * this.width;
                         const py = peer.ny * this.height;
-                        this.drawPlayerCore(ctx, px, py, 13, peer.hue ?? 190, peer.shape || 'square', peer.accessory || 'none', peer.hp ?? 3, peer.scaleX || 1, peer.scaleY || 1, peer.moveAngle || 0, false);
+                        const peerAcc = Array.isArray(peer.accessories) ? peer.accessories : (peer.accessory || 'none');
+                        this.drawPlayerCore(ctx, px, py, 13, peer.hue ?? 190, peer.shape || 'square', peerAcc, peer.hp ?? 3, peer.scaleX || 1, peer.scaleY || 1, peer.moveAngle || 0, false);
                         if (peer.inBubble) {
                             this.drawHelpBubble(ctx, px, py, peer.bubbleTimer ?? 15);
                         }
@@ -5274,7 +5756,7 @@
                         const alpha = (idx / this.player.trail.length) * tr.alpha;
                         ctx.save();
                         ctx.globalAlpha = alpha;
-                        this.drawPlayerCore(ctx, tr.x, tr.y, this.player.size, this.profile.playerHue, this.profile.equippedShape, 'none', 3, tr.scaleX, tr.scaleY, tr.angle, false);
+                        this.drawPlayerCore(ctx, tr.x, tr.y, this.player.size, this.profile.playerHue, this.profile.equippedShape, [], 3, tr.scaleX, tr.scaleY, tr.angle, false);
                         ctx.restore();
                     });
 
@@ -5287,7 +5769,7 @@
                             this.player.size,
                             this.profile.playerHue,
                             this.profile.equippedShape,
-                            this.profile.equippedAccessory,
+                            this.getEquippedAccessoryList(),
                             this.player.hp,
                             this.player.scaleX,
                             this.player.scaleY,
@@ -5320,28 +5802,52 @@
                 const vw = this.viewportWidth;
                 const vh = this.viewportHeight;
                 const horizonY = vh * 0.54;
+                const pulse = this.beatPulse || 0;
+
+                // Read live audio energy if available for extra reactive shimmer
+                let audioBoost = 0;
+                if (this.synth.analyser && !this.synth.muted) {
+                    this.synth.analyser.getByteFrequencyData(this.synth.waveData);
+                    audioBoost = ((this.synth.waveData[1] || 0) + (this.synth.waveData[2] || 0)) / 510;
+                }
+                const totalPulse = Math.min(1.3, pulse * 0.85 + audioBoost * 0.55);
 
                 const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
                 skyGrad.addColorStop(0, `hsl(${hue}, 65%, 5%)`);
-                skyGrad.addColorStop(1, `hsl(${(hue - 18 + 360) % 360}, 85%, 16%)`);
+                skyGrad.addColorStop(1, `hsl(${(hue - 18 + 360) % 360}, 85%, ${16 + totalPulse * 6}%)`);
                 ctx.fillStyle = skyGrad;
                 ctx.fillRect(0, 0, vw, horizonY);
 
-                const sunRadius = Math.min(vw, vh) * 0.21;
+                const baseSunRadius = Math.min(vw, vh) * 0.21;
+                const sunRadius = baseSunRadius * (1 + totalPulse * 0.095);
                 const sunX = vw * 0.5;
-                const sunY = horizonY - sunRadius * 0.25;
+                const sunY = horizonY - baseSunRadius * 0.25;
+
+                // Outer beat-reactive radial corona halo behind the sun
+                const haloRadius = sunRadius * (1.35 + totalPulse * 0.35);
+                const haloGrad = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.7, sunX, sunY, haloRadius);
+                haloGrad.addColorStop(0, `hsla(${hue}, 100%, 58%, ${0.28 + totalPulse * 0.28})`);
+                haloGrad.addColorStop(1, `hsla(${hue}, 100%, 50%, 0)`);
+                ctx.fillStyle = haloGrad;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, haloRadius, 0, Math.PI * 2);
+                ctx.fill();
+
                 const sunGrad = ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
-                sunGrad.addColorStop(0, `hsl(${(hue + 14) % 360}, 100%, 72%)`);
-                sunGrad.addColorStop(0.55, `hsl(${hue}, 100%, 54%)`);
+                sunGrad.addColorStop(0, `hsl(${(hue + 14) % 360}, 100%, ${72 + totalPulse * 12}%)`);
+                sunGrad.addColorStop(0.55, `hsl(${hue}, 100%, ${54 + totalPulse * 8}%)`);
                 sunGrad.addColorStop(1, `hsl(${(hue - 24 + 360) % 360}, 100%, 48%)`);
 
                 ctx.save();
+                ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+                ctx.shadowBlur = 18 + totalPulse * 28;
                 ctx.beginPath();
                 ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
                 ctx.clip();
                 ctx.fillStyle = sunGrad;
                 ctx.fillRect(sunX - sunRadius, sunY - sunRadius, sunRadius * 2, sunRadius * 2);
 
+                ctx.shadowBlur = 0;
                 ctx.fillStyle = `hsl(${hue}, 58%, 6%)`;
                 for (let i = 0; i < 6; i++) {
                     const stripeY = sunY + sunRadius * (0.1 + i * 0.14);
@@ -5353,8 +5859,8 @@
                 ctx.fillStyle = `hsl(${hue}, 60%, 4%)`;
                 ctx.fillRect(0, horizonY, vw, vh - horizonY);
 
-                ctx.strokeStyle = `hsla(${hue}, 100%, 55%, 0.42)`;
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = `hsla(${hue}, 100%, 55%, ${0.38 + totalPulse * 0.25})`;
+                ctx.lineWidth = 1.5 + totalPulse * 0.6;
 
                 const cols = 18;
                 for (let i = -cols; i <= cols; i++) {
@@ -5368,32 +5874,20 @@
 
                 for (let i = 0; i < 12; i++) {
                     const ratio = ((i * 60 + this.gridOffset) / 720);
-                    const y = horizonY + Math.pow(ratio, 1.85) * (vh - horizonY);
+                    const y = horizonY + Math.pow(ratio, 1.75) * (vh - horizonY);
                     ctx.beginPath();
                     ctx.moveTo(0, y);
                     ctx.lineTo(vw, y);
                     ctx.stroke();
                 }
-
-                ctx.strokeStyle = `hsl(${(hue + 10) % 360}, 100%, 68%)`;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(0, horizonY);
-                ctx.lineTo(vw, horizonY);
-                ctx.stroke();
             }
 
             renderArenaGrid(ctx, hue) {
-                const scale = 1 + this.beatPulse * 0.025;
-                ctx.save();
-                ctx.translate(this.width * 0.5, this.height * 0.5);
-                ctx.scale(scale, scale);
-                ctx.translate(-this.width * 0.5, -this.height * 0.5);
-
-                ctx.strokeStyle = `hsla(${hue}, 90%, 50%, ${0.09 + this.beatPulse * 0.08})`;
+                ctx.strokeStyle = `hsla(${hue}, 90%, 50%, 0.14)`;
                 ctx.lineWidth = 1;
                 const step = 64;
-                for (let x = 0; x < this.width; x += step) {
+                const off = this.gridOffset % step;
+                for (let x = -off; x < this.width; x += step) {
                     ctx.beginPath();
                     ctx.moveTo(x, 0);
                     ctx.lineTo(x, this.height);
@@ -5405,7 +5899,6 @@
                     ctx.lineTo(this.width, y);
                     ctx.stroke();
                 }
-                ctx.restore();
             }
 
             renderCheckpointLines(ctx) {
@@ -5502,7 +5995,7 @@
                 });
             }
 
-            drawPlayerCore(ctx, x, y, size, hue, shape, accessory, hp, scaleX, scaleY, moveAngle, hasShield) {
+            drawPlayerCore(ctx, x, y, size, hue, shape, accessoriesInput, hp, scaleX, scaleY, moveAngle, hasShield) {
                 ctx.save();
                 ctx.translate(x, y);
 
@@ -5530,14 +6023,26 @@
                     this.tracePolygon(ctx, 3, size * 1.2, -Math.PI / 2);
                 } else if (shape === 'pentagon') {
                     this.tracePolygon(ctx, 5, size * 1.15, -Math.PI / 2);
+                } else if (shape === 'hexagon') {
+                    this.tracePolygon(ctx, 6, size * 1.15, -Math.PI / 2);
+                } else if (shape === 'octagon') {
+                    this.tracePolygon(ctx, 8, size * 1.15, Math.PI / 8);
                 } else if (shape === 'diamond') {
                     this.tracePolygon(ctx, 4, size * 1.25, 0);
                 } else if (shape === 'star5') {
                     this.traceStar(ctx, 5, size * 1.3, size * 0.58);
                 } else if (shape === 'star4') {
                     this.traceStar(ctx, 4, size * 1.35, size * 0.5);
-                } else if (shape === 'ninja') {
-                    this.traceStar(ctx, 4, size * 1.35, size * 0.35);
+                } else if (shape === 'xshape' || shape === 'ninja') {
+                    this.traceXCross(ctx, size * 1.22, size * 0.36);
+                } else if (shape === 'crescent') {
+                    this.traceCrescent(ctx, size * 1.18);
+                } else if (shape === 'heart') {
+                    this.traceHeart(ctx, size * 1.15);
+                } else if (shape === 'bolt') {
+                    this.traceLightningBolt(ctx, size * 1.25);
+                } else if (shape === 'gearcore') {
+                    this.traceStar(ctx, 8, size * 1.22, size * 0.85);
                 } else {
                     ctx.rect(-size, -size, size * 2, size * 2);
                 }
@@ -5579,6 +6084,19 @@
                 }
 
                 ctx.shadowBlur = 0;
+                const accessoryList = Array.isArray(accessoriesInput)
+                    ? accessoriesInput
+                    : (accessoriesInput && accessoriesInput !== 'none' ? [accessoriesInput] : []);
+
+                accessoryList.forEach(accessory => {
+                    this.drawSingleAccessory(ctx, size, accessory);
+                });
+
+                ctx.restore();
+            }
+
+            drawSingleAccessory(ctx, size, accessory) {
+                if (!accessory || accessory === 'none') return;
                 if (accessory === 'crown') {
                     ctx.fillStyle = '#fbbf24';
                     ctx.beginPath();
@@ -5591,17 +6109,136 @@
                     ctx.lineTo(size * 0.7, -size - 2);
                     ctx.closePath();
                     ctx.fill();
+                } else if (accessory === 'partyhat') {
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.55, -size);
+                    ctx.lineTo(0, -size - size * 1.15);
+                    ctx.lineTo(size * 0.55, -size);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Stripes & pom-pom
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.35, -size * 1.38);
+                    ctx.lineTo(size * 0.35, -size * 1.38);
+                    ctx.stroke();
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(0, -size - size * 1.2, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (accessory === 'tophat') {
+                    ctx.fillStyle = '#18181b';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.5;
+                    ctx.fillRect(-size * 0.9, -size - 3, size * 1.8, 3.5);
+                    ctx.fillRect(-size * 0.55, -size - size * 1.05, size * 1.1, size * 1.05);
+                    ctx.strokeRect(-size * 0.55, -size - size * 1.05, size * 1.1, size * 1.05);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(-size * 0.55, -size - 6, size * 1.1, 3);
+                } else if (accessory === 'catears') {
+                    ctx.fillStyle = '#1e1b4b';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.85, -size * 0.85);
+                    ctx.lineTo(-size * 0.55, -size * 1.55);
+                    ctx.lineTo(-size * 0.15, -size * 0.95);
+                    ctx.moveTo(size * 0.85, -size * 0.85);
+                    ctx.lineTo(size * 0.55, -size * 1.55);
+                    ctx.lineTo(size * 0.15, -size * 0.95);
+                    ctx.fill();
+                    ctx.fillStyle = '#f472b6';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.72, -size * 0.92);
+                    ctx.lineTo(-size * 0.55, -size * 1.38);
+                    ctx.lineTo(-size * 0.28, -size * 0.96);
+                    ctx.moveTo(size * 0.72, -size * 0.92);
+                    ctx.lineTo(size * 0.55, -size * 1.38);
+                    ctx.lineTo(size * 0.28, -size * 0.96);
+                    ctx.fill();
+                } else if (accessory === 'bowtie') {
+                    const by = size + 3;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(0, by);
+                    ctx.lineTo(-size * 0.65, by - 5);
+                    ctx.lineTo(-size * 0.65, by + 5);
+                    ctx.closePath();
+                    ctx.moveTo(0, by);
+                    ctx.lineTo(size * 0.65, by - 5);
+                    ctx.lineTo(size * 0.65, by + 5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(0, by, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
                 } else if (accessory === 'halo') {
                     ctx.strokeStyle = '#fef08a';
                     ctx.lineWidth = 2.2;
                     ctx.beginPath();
                     ctx.ellipse(0, -size - 7, size * 0.85, 3.5, 0, 0, Math.PI * 2);
                     ctx.stroke();
+                } else if (accessory === 'ushanka') {
+                    ctx.fillStyle = '#57534e';
+                    ctx.beginPath();
+                    ctx.roundRect(-size * 0.85, -size - 9, size * 1.7, 11, 4);
+                    ctx.fill();
+                    // Ear flaps & front fur trim
+                    ctx.fillStyle = '#d6d3d1';
+                    ctx.fillRect(-size * 0.7, -size - 7, size * 1.4, 6);
+                    ctx.fillStyle = '#44403c';
+                    ctx.fillRect(-size * 0.95, -size - 2, size * 0.28, size * 0.9);
+                    ctx.fillRect(size * 0.67, -size - 2, size * 0.28, size * 0.9);
+                } else if (accessory === 'fez') {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.5, -size);
+                    ctx.lineTo(-size * 0.36, -size - size * 0.8);
+                    ctx.lineTo(size * 0.36, -size - size * 0.8);
+                    ctx.lineTo(size * 0.5, -size);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Gold tassel
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -size - size * 0.8);
+                    ctx.lineTo(size * 0.55, -size - size * 0.45);
+                    ctx.lineTo(size * 0.62, -size - 1);
+                    ctx.stroke();
                 } else if (accessory === 'visor') {
                     ctx.fillStyle = '#09090b';
                     ctx.fillRect(-size * 0.8, -size * 0.28, size * 1.6, size * 0.45);
                     ctx.fillStyle = '#38bdf8';
                     ctx.fillRect(-size * 0.65, -size * 0.18, size * 1.3, size * 0.15);
+                } else if (accessory === 'googly') {
+                    const wobble = Math.sin(performance.now() * 0.012) * 1.6;
+                    [-size * 0.36, size * 0.36].forEach((ex, idx) => {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(ex, -size * 0.15, size * 0.32, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#09090b';
+                        ctx.beginPath();
+                        ctx.arc(ex + (idx === 0 ? wobble : -wobble), -size * 0.15 + wobble * 0.6, size * 0.15, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                } else if (accessory === 'monocle') {
+                    const mx = size * 0.38;
+                    const my = -size * 0.12;
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.28)';
+                    ctx.beginPath();
+                    ctx.arc(mx, my, size * 0.34, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    // Gold chain
+                    ctx.beginPath();
+                    ctx.moveTo(mx + size * 0.34, my);
+                    ctx.quadraticCurveTo(size * 0.95, size * 0.45, size * 0.65, size * 0.95);
+                    ctx.stroke();
                 } else if (accessory === 'horns') {
                     ctx.fillStyle = '#f97316';
                     ctx.beginPath();
@@ -5612,18 +6249,98 @@
                     ctx.lineTo(size * 1.25, -size * 1.45);
                     ctx.lineTo(size * 0.35, -size * 0.9);
                     ctx.fill();
+                } else if (accessory === 'cowboy') {
+                    ctx.fillStyle = '#92400e';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -size - 1, size * 1.25, 3.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.roundRect(-size * 0.65, -size - size * 0.78, size * 1.3, size * 0.75, 4);
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(-size * 0.65, -size - 4.5, size * 1.3, 2.5);
+                } else if (accessory === 'scarf') {
+                    ctx.fillStyle = '#e11d48';
+                    ctx.beginPath();
+                    ctx.roundRect(-size * 0.95, size * 0.68, size * 1.9, 5.5, 3);
+                    ctx.fill();
+                    // Hanging scarf tail
+                    ctx.fillRect(size * 0.35, size * 0.85, 5.5, size * 0.85);
+                    ctx.fillStyle = '#fecdd3';
+                    ctx.fillRect(size * 0.35, size * 1.45, 5.5, 2.5);
                 } else if (accessory === 'orbit') {
                     const ang = performance.now() * 0.005;
                     ctx.fillStyle = '#ffffff';
                     ctx.beginPath();
                     ctx.arc(Math.cos(ang) * (size + 9), Math.sin(ang) * (size + 9), 3.5, 0, Math.PI * 2);
                     ctx.fill();
+                } else if (accessory === 'plunger') {
+                    // Red rubber suction cup + wooden handle
+                    ctx.fillStyle = '#b45309';
+                    ctx.fillRect(-2, -size - size * 1.35, 4, size * 0.95);
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.arc(0, -size - 2, size * 0.55, Math.PI, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (accessory === 'banana') {
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.85, -size + 1);
+                    ctx.quadraticCurveTo(0, -size - size * 1.15, size * 0.85, -size + 1);
+                    ctx.lineTo(size * 0.35, -size - 2);
+                    ctx.lineTo(0, -size - size * 0.75);
+                    ctx.lineTo(-size * 0.35, -size - 2);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#713f12';
+                    ctx.fillRect(-2, -size - size * 0.95, 4, 3);
+                } else if (accessory === 'flamingo') {
+                    // Pink flamingo floatie ring around waist
+                    ctx.strokeStyle = '#f472b6';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.ellipse(0, size * 0.45, size * 1.35, size * 0.42, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    // Flamingo neck & head
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(size * 1.15, size * 0.35);
+                    ctx.quadraticCurveTo(size * 1.45, -size * 0.45, size * 1.05, -size * 0.55);
+                    ctx.stroke();
+                    ctx.fillStyle = '#18181b';
+                    ctx.beginPath();
+                    ctx.arc(size * 0.92, -size * 0.52, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (accessory === 'icecream') {
+                    // Upside-down waffle cone + pink scoop
+                    ctx.fillStyle = '#f472b6';
+                    ctx.beginPath();
+                    ctx.arc(0, -size - 3, size * 0.52, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#d97706';
+                    ctx.beginPath();
+                    ctx.moveTo(-size * 0.48, -size - 4);
+                    ctx.lineTo(0, -size - size * 1.35);
+                    ctx.lineTo(size * 0.48, -size - 4);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (accessory === 'painter') {
+                    // Gorilla Tag Finger Painter Badge on chest
+                    const bx = -size * 0.42;
+                    const by = size * 0.25;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 5.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(bx - 2, by - 2.5, 4, 5);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(bx - 1, by - 4, 2, 2);
                 }
-
-                ctx.restore();
             }
 
-            tracePolygon(ctx, sides, radius, startAngle) {
+            tracePolygon(ctx, sides, radius, startAngle = -Math.PI / 2) {
                 for (let i = 0; i < sides; i++) {
                     const a = startAngle + (i / sides) * Math.PI * 2;
                     const px = Math.cos(a) * radius;
@@ -5634,47 +6351,113 @@
                 ctx.closePath();
             }
 
-            traceStar(ctx, points, outerR, innerR) {
-                const step = Math.PI / points;
-                let rot = -Math.PI / 2;
-                for (let i = 0; i < points * 2; i++) {
-                    const r = i % 2 === 0 ? outerR : innerR;
-                    const px = Math.cos(rot) * r;
-                    const py = Math.sin(rot) * r;
+            traceStar(ctx, points, outerRadius, innerRadius) {
+                const total = points * 2;
+                for (let i = 0; i < total; i++) {
+                    const r = i % 2 === 0 ? outerRadius : innerRadius;
+                    const a = -Math.PI / 2 + (i / total) * Math.PI * 2;
+                    const px = Math.cos(a) * r;
+                    const py = Math.sin(a) * r;
                     if (i === 0) ctx.moveTo(px, py);
                     else ctx.lineTo(px, py);
-                    rot += step;
                 }
                 ctx.closePath();
             }
 
-            drawHelpBubble(ctx, x, y, timer) {
+            traceXCross(ctx, armLength, halfThick) {
+                // 12-vertex rotated cross forming a crisp geometric "X"
+                const pts = [
+                    [-armLength, -armLength + halfThick],
+                    [-armLength + halfThick, -armLength],
+                    [0, -halfThick * 1.35],
+                    [armLength - halfThick, -armLength],
+                    [armLength, -armLength + halfThick],
+                    [halfThick * 1.35, 0],
+                    [armLength, armLength - halfThick],
+                    [armLength - halfThick, armLength],
+                    [0, halfThick * 1.35],
+                    [-armLength + halfThick, armLength],
+                    [-armLength, armLength - halfThick],
+                    [-halfThick * 1.35, 0]
+                ];
+                pts.forEach(([px, py], i) => {
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+            }
+
+            traceCrescent(ctx, radius) {
+                const R = radius;
+                const d = radius * 0.56;
+                const r = radius * 0.86;
+                // Compute exact circle-circle intersection angles so the two arcs meet at crisp cusps
+                const xInt = (R * R - r * r + d * d) / (2 * d);
+                const yInt = Math.sqrt(Math.max(0, R * R - xInt * xInt));
+                const outerAngle = Math.atan2(yInt, xInt);
+                const innerAngle = Math.atan2(yInt, xInt - d);
+
+                ctx.arc(0, 0, R, outerAngle, -outerAngle, false);
+                ctx.arc(d, 0, r, -innerAngle, innerAngle, true);
+                ctx.closePath();
+            }
+
+            traceHeart(ctx, s) {
+                ctx.moveTo(0, s * 0.95);
+                ctx.bezierCurveTo(-s * 1.35, s * 0.15, -s * 1.15, -s * 0.95, 0, -s * 0.32);
+                ctx.bezierCurveTo(s * 1.15, -s * 0.95, s * 1.35, s * 0.15, 0, s * 0.95);
+                ctx.closePath();
+            }
+
+            traceLightningBolt(ctx, s) {
+                const pts = [
+                    [s * 0.18, -s * 1.1],
+                    [-s * 0.68, s * 0.1],
+                    [-s * 0.08, s * 0.1],
+                    [-s * 0.25, s * 1.1],
+                    [s * 0.68, -s * 0.12],
+                    [s * 0.08, -s * 0.12]
+                ];
+                pts.forEach(([px, py], i) => {
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+            }
+
+            drawHelpBubble(ctx, x, y, timer = 15) {
                 ctx.save();
+                ctx.translate(x, y);
                 ctx.strokeStyle = '#38bdf8';
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-                ctx.lineWidth = 2.5;
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 16;
+                ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.arc(x, y, 32, 0, Math.PI * 2);
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
 
+                ctx.shadowBlur = 0;
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 10px Orbitron';
+                ctx.font = 'bold 11px Orbitron';
                 ctx.textAlign = 'center';
-                ctx.fillText('HELP ME!', x, y - 40);
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(`${Math.ceil(timer)}s`, x, y + 46);
+                ctx.fillText('HELP ME!', 0, -42);
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 10px Orbitron';
+                ctx.fillText(`${Math.max(0, timer).toFixed(1)}s`, 0, 48);
                 ctx.restore();
             }
 
             renderVinylGrooves(ctx) {
+                const cx = this.width * 0.5;
+                const cy = this.height * 0.5;
                 ctx.save();
-                ctx.translate(this.width * 0.5, this.height * 0.5);
+                ctx.translate(cx, cy);
                 ctx.rotate(this.vinylAngle);
-                const maxR = Math.hypot(this.width, this.height) * 0.55;
-                for (let r = 80; r < maxR; r += 26) {
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-                    ctx.lineWidth = 1.5;
+                ctx.strokeStyle = `hsla(${this.settings.themeHue}, 100%, 60%, 0.22)`;
+                ctx.lineWidth = 2;
+                for (let r = 90; r <= 380; r += 48) {
                     ctx.beginPath();
                     ctx.arc(0, 0, r, 0, Math.PI * 1.65);
                     ctx.stroke();
@@ -5683,24 +6466,27 @@
             }
 
             renderPreviewWaveform() {
-                const waveCanvas = document.getElementById('previewWaveCanvas');
-                if (!waveCanvas) return;
-                const wctx = waveCanvas.getContext('2d');
-                const w = waveCanvas.width = waveCanvas.clientWidth || 300;
-                const h = waveCanvas.height = waveCanvas.clientHeight || 64;
+                const wCanvas = document.getElementById('previewWaveCanvas');
+                if (!wCanvas) return;
+                const wctx = wCanvas.getContext('2d');
+                const w = wCanvas.width = wCanvas.clientWidth || 320;
+                const h = wCanvas.height = wCanvas.clientHeight || 64;
                 wctx.clearRect(0, 0, w, h);
 
-                if (this.synth.analyser) {
+                const bars = 36;
+                const barW = w / bars;
+                const now = performance.now() * 0.005;
+                if (this.synth.analyser && !this.synth.muted) {
                     this.synth.analyser.getByteFrequencyData(this.synth.waveData);
                 }
 
-                const bars = 32;
-                const barW = (w / bars) - 2;
-                wctx.fillStyle = `hsl(${this.settings.themeHue}, 100%, 56%)`;
                 for (let i = 0; i < bars; i++) {
-                    const val = this.synth.waveData[i] || (25 + Math.sin(performance.now() * 0.006 + i) * 20);
-                    const bh = Math.max(4, (val / 255) * (h - 6));
-                    wctx.fillRect(i * (barW + 2), h - bh, barW, bh);
+                    const freqVal = (this.synth.analyser && !this.synth.muted)
+                        ? (this.synth.waveData[i % this.synth.waveData.length] || 0) / 255
+                        : (0.25 + 0.45 * Math.abs(Math.sin(now + i * 0.35)));
+                    const barH = Math.max(4, freqVal * (h - 8));
+                    wctx.fillStyle = `hsl(${this.settings.themeHue}, 100%, ${52 + freqVal * 22}%)`;
+                    wctx.fillRect(i * barW + 1.5, (h - barH) * 0.5, Math.max(2, barW - 3), barH);
                 }
             }
 
@@ -5712,14 +6498,37 @@
                 const h = pCanvas.height = pCanvas.clientHeight || 176;
                 pctx.clearRect(0, 0, w, h);
 
+                const previewShape = this.previewSelection.type === 'shape'
+                    ? this.previewSelection.id
+                    : this.profile.equippedShape;
+
+                let previewAccessories = [...this.getEquippedAccessoryList()];
+                if (this.previewSelection.type === 'accessory') {
+                    const selId = this.previewSelection.id;
+                    if (selId === 'none') {
+                        previewAccessories = [];
+                    } else {
+                        const target = ACCESSORIES_CATALOG.find(a => a.id === selId);
+                        if (target && !previewAccessories.includes(selId)) {
+                            previewAccessories = previewAccessories.filter(eqId => {
+                                const eqItem = ACCESSORIES_CATALOG.find(a => a.id === eqId);
+                                return eqItem && eqItem.slot !== target.slot;
+                            });
+                            if (previewAccessories.length < 3) {
+                                previewAccessories.push(selId);
+                            }
+                        }
+                    }
+                }
+
                 this.drawPlayerCore(
                     pctx,
                     w * 0.5,
                     h * 0.55,
                     28,
                     this.profile.playerHue,
-                    this.profile.equippedShape,
-                    this.profile.equippedAccessory,
+                    previewShape,
+                    previewAccessories,
                     3,
                     1,
                     1,
@@ -5753,7 +6562,7 @@
                         22,
                         this.profile.playerHue,
                         this.profile.equippedShape,
-                        this.profile.equippedAccessory,
+                        this.getEquippedAccessoryList(),
                         3,
                         1,
                         1,
