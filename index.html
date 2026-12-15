@@ -1022,6 +1022,16 @@
                         </label>
                     </div>
 
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-display">
+                        <label class="bg-black/50 p-1.5 rounded-lg border border-cyan-400/30 col-span-2 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-cyan-300 block text-[9px] font-bold">WARNING INDICATOR (SEC)</span>
+                                <span class="text-[9px] text-amber-200/60">Safe preview at final scale before spawn</span>
+                            </div>
+                            <input id="edPropWarnTime" type="number" step="0.1" min="0" max="5" value="1.0" class="w-16 bg-black/80 border border-cyan-400/40 rounded px-2 py-1 text-white font-bold text-center outline-none">
+                        </label>
+                    </div>
+
                     <div class="flex gap-1.5 pt-1">
                         <button id="btnEdAddKeyframe" class="vapor-btn flex-1 py-2 rounded-xl font-display font-black text-[11px]" title="Shortcut: [K]">
                             ◆ + KEYFRAME
@@ -2439,6 +2449,14 @@
                     obj.hue = parseInt(e.target.value, 10) || 45;
                 });
 
+                document.getElementById('edPropWarnTime').addEventListener('input', (e) => {
+                    const obj = this.getSelectedObject();
+                    if (!obj) return;
+                    const val = parseFloat(e.target.value);
+                    if (Number.isNaN(val)) return;
+                    obj.warnDuration = Math.max(0, Math.min(5, Number(val.toFixed(2))));
+                });
+
                 // Export JSON
                 document.getElementById('btnEditorExportJson').addEventListener('click', () => {
                     const payload = this.exportLevelObject();
@@ -2699,6 +2717,7 @@
                     type,
                     spriteId,
                     hue: this.game.settings.themeHue,
+                    warnDuration: 1.0,
                     keyframes: [
                         { time: startT, x: 50, y: 50, scale: 1, rotation: 0, opacity: 1, easing: 'linear', hazard: 'active' }
                     ]
@@ -2706,7 +2725,7 @@
                 this.level.objects.push(obj);
                 this.selectedObjId = obj.id;
                 this.updateInspector();
-                this.game.showToast(`ADDED ${type.toUpperCase()} (STATIC UNTIL KEYFRAMED)`);
+                this.game.showToast(`ADDED ${type.toUpperCase()} (1.0s WARNING INDICATOR)`);
             }
 
             copySelectedObject() {
@@ -2840,10 +2859,29 @@
             evaluateObjectAtTime(obj, t) {
                 const kfs = [...obj.keyframes].sort((a, b) => a.time - b.time);
                 if (kfs.length === 0) return null;
-                if (t < kfs[0].time - 0.05) {
+
+                const first = kfs[0];
+                const warnDur = typeof obj.warnDuration === 'number' ? Math.max(0, obj.warnDuration) : 1.0;
+                const spawnsInsideArena = first.x >= 2 && first.x <= 98 && first.y >= 2 && first.y <= 98;
+
+                // Show non-damaging warning indicator at the obstacle's final spawn scale before it materializes
+                if (t < first.time) {
+                    if (warnDur > 0 && spawnsInsideArena && t >= first.time - warnDur) {
+                        const progress = Math.max(0, Math.min(1, (t - (first.time - warnDur)) / warnDur));
+                        const pulse = 0.72 + Math.sin(progress * Math.PI * 6) * 0.28;
+                        return {
+                            ...first,
+                            time: t,
+                            opacity: (0.18 + progress * 0.24) * pulse,
+                            hazard: 'telegraph',
+                            isWarningIndicator: true,
+                            warnProgress: progress
+                        };
+                    }
                     return null;
                 }
-                if (kfs.length === 1 || t <= kfs[0].time) return { ...kfs[0] };
+
+                if (kfs.length === 1 || t <= first.time) return { ...first };
                 if (t >= kfs[kfs.length - 1].time) return { ...kfs[kfs.length - 1] };
 
                 for (let i = 0; i < kfs.length - 1; i++) {
@@ -2921,6 +2959,7 @@
                 document.getElementById('edPropHue').value = obj.hue ?? 45;
                 document.getElementById('edPropEasing').value = state.easing || 'linear';
                 document.getElementById('edPropHazard').value = state.hazard || 'active';
+                document.getElementById('edPropWarnTime').value = typeof obj.warnDuration === 'number' ? obj.warnDuration : 1.0;
             }
 
             renderLayerList() {
@@ -3066,7 +3105,9 @@
                 ctx.translate(ox, oy);
                 ctx.rotate((st.rotation * Math.PI) / 180);
                 ctx.scale(st.scale, st.scale);
-                ctx.globalAlpha = st.hazard === 'telegraph' ? st.opacity * 0.38 : st.opacity;
+                ctx.globalAlpha = st.isWarningIndicator
+                    ? st.opacity
+                    : (st.hazard === 'telegraph' ? st.opacity * 0.38 : st.opacity);
 
                 const col = `hsl(${obj.hue ?? 45}, 100%, 56%)`;
                 ctx.fillStyle = col;
@@ -3074,23 +3115,36 @@
                 ctx.shadowColor = col;
                 ctx.shadowBlur = st.hazard === 'telegraph' ? 0 : 12;
 
+                if (st.isWarningIndicator) {
+                    ctx.setLineDash([6, 4]);
+                    ctx.lineWidth = 2.2;
+                }
+
                 if (obj.type === 'circle') {
                     ctx.beginPath();
                     ctx.arc(0, 0, 14, 0, Math.PI * 2);
                     ctx.fill();
+                    if (st.isWarningIndicator) ctx.stroke();
                 } else if (obj.type === 'diamond') {
                     ctx.rotate(Math.PI / 4);
                     ctx.fillRect(-12, -12, 24, 24);
+                    if (st.isWarningIndicator) ctx.strokeRect(-12, -12, 24, 24);
                 } else if (obj.type === 'laser') {
                     ctx.fillRect(-arenaW, -8, arenaW * 2, 16);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(-arenaW, -3, arenaW * 2, 6);
+                    if (!st.isWarningIndicator) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(-arenaW, -3, arenaW * 2, 6);
+                    } else {
+                        ctx.strokeRect(-arenaW, -8, arenaW * 2, 16);
+                    }
                 } else if (obj.type === 'cross_laser') {
                     ctx.fillRect(-arenaW, -7, arenaW * 2, 14);
                     ctx.fillRect(-7, -arenaW, 14, arenaW * 2);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(-arenaW, -2.5, arenaW * 2, 5);
-                    ctx.fillRect(-2.5, -arenaW, 5, arenaW * 2);
+                    if (!st.isWarningIndicator) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(-arenaW, -2.5, arenaW * 2, 5);
+                        ctx.fillRect(-2.5, -arenaW, 5, arenaW * 2);
+                    }
                 } else if (obj.type === 'ring') {
                     ctx.lineWidth = 5;
                     ctx.beginPath();
@@ -3250,6 +3304,22 @@
                         const x1 = kfs[0].time * pps;
                         const x2 = Math.max(x1 + 14, kfs[kfs.length - 1].time * pps);
                         const isSel = obj.id === this.selectedObjId;
+
+                        const warnDur = typeof obj.warnDuration === 'number' ? Math.max(0, obj.warnDuration) : 1.0;
+                        const spawnsInside = kfs[0].x >= 2 && kfs[0].x <= 98 && kfs[0].y >= 2 && kfs[0].y <= 98;
+                        if (warnDur > 0 && spawnsInside && kfs[0].time > 0) {
+                            const wx1 = Math.max(0, (kfs[0].time - warnDur) * pps);
+                            if (x1 > wx1) {
+                                ctx.save();
+                                ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+                                ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+                                ctx.setLineDash([3, 3]);
+                                ctx.lineWidth = 1;
+                                ctx.fillRect(wx1, yTop + 9, x1 - wx1, 14);
+                                ctx.strokeRect(wx1, yTop + 9, x1 - wx1, 14);
+                                ctx.restore();
+                            }
+                        }
 
                         ctx.fillStyle = isSel ? 'rgba(34, 211, 238, 0.35)' : 'rgba(251, 191, 36, 0.28)';
                         ctx.strokeStyle = isSel ? '#22d3ee' : '#fbbf24';
@@ -3695,6 +3765,7 @@
                                 type: 'ring',
                                 spriteId: null,
                                 hue: accHue,
+                                warnDuration: 1.0,
                                 keyframes: [
                                     { time, x: rx, y: ry, scale: 0.3, rotation: 0, opacity: 0.95, easing: 'easeOut', hazard: 'active' },
                                     { time: Math.min(duration, Number((time + 1.15).toFixed(2))), x: rx, y: ry, scale: 5.4, rotation: 90, opacity: 0, easing: 'linear', hazard: 'telegraph' }
@@ -3744,6 +3815,7 @@
                                 type: 'diamond',
                                 spriteId: null,
                                 hue: accHue,
+                                warnDuration: 0.85,
                                 keyframes: [
                                     { time, x: 50, y: 50, scale: 0.95 * cfg.bulletScale, rotation: 0, opacity: 1, easing: 'easeOut', hazard: 'active' },
                                     { time: endT, x: Math.round(endX), y: Math.round(endY), scale: 1.1 * cfg.bulletScale, rotation: 360, opacity: 0.9, easing: 'linear', hazard: 'active' }
@@ -5656,7 +5728,8 @@
                         this.lasers.push({
                             horizontal: beatIndex % 16 === 0,
                             pos: beatIndex % 16 === 0 ? (0.22 + ((beatIndex * 19) % 56) / 100) * h : (0.2 + ((beatIndex * 23) % 60) / 100) * w,
-                            warnTimer: 0.75,
+                            warnTimer: 1.0,
+                            warnDuration: 1.0,
                             activeTimer: 0.28,
                             hue: altHue
                         });
@@ -5681,22 +5754,28 @@
                             r: 12,
                             maxR: 260,
                             speed: 240,
+                            warnTimer: 1.0,
+                            warnDuration: 1.0,
                             hue: altHue
                         });
                     }
                 } else if (style === 'spiral') {
                     const arms = 3;
+                    const spawnX = w * 0.5;
+                    const spawnY = h * 0.36;
                     for (let a = 0; a < arms; a++) {
                         const ang = beatIndex * 0.42 + (a * Math.PI * 2) / arms;
                         this.bullets.push({
-                            x: w * 0.5,
-                            y: h * 0.36,
+                            x: spawnX,
+                            y: spawnY,
                             vx: Math.cos(ang) * 290,
                             vy: Math.sin(ang) * 290,
                             r: 9.5,
                             shape: 'diamond',
                             hue: a === 0 ? altHue : hue,
-                            rot: ang
+                            rot: ang,
+                            warnTimer: 0.95,
+                            warnDuration: 0.95
                         });
                     }
                 } else if (style === 'reactor') {
@@ -5704,14 +5783,16 @@
                         this.lasers.push({
                             horizontal: true,
                             pos: ((beatIndex * 61) % (h - 120)) + 60,
-                            warnTimer: 0.65,
+                            warnTimer: 1.0,
+                            warnDuration: 1.0,
                             activeTimer: 0.25,
                             hue: altHue
                         });
                         this.lasers.push({
                             horizontal: false,
                             pos: ((beatIndex * 89) % (w - 160)) + 80,
-                            warnTimer: 0.65,
+                            warnTimer: 1.0,
+                            warnDuration: 1.0,
                             activeTimer: 0.25,
                             hue
                         });
@@ -5731,17 +5812,21 @@
                     });
                 } else {
                     const burst = 6;
+                    const spawnX = w * 0.5 + Math.cos(beatIndex * 0.2) * 180;
+                    const spawnY = h * 0.45 + Math.sin(beatIndex * 0.2) * 90;
                     for (let i = 0; i < burst; i++) {
                         const ang = beatIndex * 0.35 + (i * Math.PI * 2) / burst;
                         this.bullets.push({
-                            x: w * 0.5 + Math.cos(beatIndex * 0.2) * 180,
-                            y: h * 0.45 + Math.sin(beatIndex * 0.2) * 90,
+                            x: spawnX,
+                            y: spawnY,
                             vx: Math.cos(ang) * 330,
                             vy: Math.sin(ang) * 330,
                             r: 9.5,
                             shape: i % 2 === 0 ? 'diamond' : 'circle',
                             hue: i % 2 === 0 ? hue : altHue,
-                            rot: ang
+                            rot: ang,
+                            warnTimer: 0.95,
+                            warnDuration: 0.95
                         });
                     }
                     if (beatIndex % 5 === 0) {
@@ -5751,6 +5836,8 @@
                             r: 10,
                             maxR: 290,
                             speed: 290,
+                            warnTimer: 1.0,
+                            warnDuration: 1.0,
                             hue: altHue
                         });
                     }
@@ -5973,6 +6060,11 @@
                 // Update Bullets & Check Collision
                 for (let i = this.bullets.length - 1; i >= 0; i--) {
                     const b = this.bullets[i];
+                    if (b.warnTimer > 0) {
+                        b.warnTimer -= dt;
+                        b.rot = (b.rot || 0) + dt * 2.5;
+                        continue;
+                    }
                     b.x += b.vx * dt;
                     b.y += b.vy * dt;
                     b.rot = (b.rot || 0) + dt * 4;
@@ -6002,6 +6094,10 @@
                 // Update Shockwave Rings & Check Collision
                 for (let i = this.rings.length - 1; i >= 0; i--) {
                     const r = this.rings[i];
+                    if (r.warnTimer > 0) {
+                        r.warnTimer -= dt;
+                        continue;
+                    }
                     r.r += r.speed * dt;
                     const dist = Math.hypot(this.player.x - r.x, this.player.y - r.y);
                     if (Math.abs(dist - r.r) < this.player.size + 4) {
@@ -6123,13 +6219,27 @@
                     ctx.save();
                     const col = `hsl(${l.hue}, 100%, 58%)`;
                     if (l.warnTimer > 0) {
+                        const dur = l.warnDuration || 1.0;
+                        const prog = Math.max(0, Math.min(1, 1 - l.warnTimer / dur));
+                        ctx.fillStyle = col;
+                        ctx.globalAlpha = 0.14 + prog * 0.18;
+                        if (l.horizontal) {
+                            ctx.fillRect(0, l.pos - 9, w, 18);
+                        } else {
+                            ctx.fillRect(l.pos - 9, 0, 18, h);
+                        }
                         ctx.strokeStyle = col;
-                        ctx.globalAlpha = 0.45;
-                        ctx.setLineDash([10, 10]);
+                        ctx.globalAlpha = 0.45 + prog * 0.35;
+                        ctx.setLineDash([10, 8]);
                         ctx.lineWidth = 2;
                         ctx.beginPath();
-                        if (l.horizontal) { ctx.moveTo(0, l.pos); ctx.lineTo(w, l.pos); }
-                        else { ctx.moveTo(l.pos, 0); ctx.lineTo(l.pos, h); }
+                        if (l.horizontal) {
+                            ctx.moveTo(0, l.pos - 9); ctx.lineTo(w, l.pos - 9);
+                            ctx.moveTo(0, l.pos + 9); ctx.lineTo(w, l.pos + 9);
+                        } else {
+                            ctx.moveTo(l.pos - 9, 0); ctx.lineTo(l.pos - 9, h);
+                            ctx.moveTo(l.pos + 9, 0); ctx.lineTo(l.pos + 9, h);
+                        }
                         ctx.stroke();
                     } else {
                         ctx.fillStyle = col;
@@ -6153,6 +6263,18 @@
                     ctx.save();
                     const col = `hsl(${r.hue}, 100%, 58%)`;
                     ctx.strokeStyle = col;
+                    if (r.warnTimer > 0) {
+                        const dur = r.warnDuration || 1.0;
+                        const prog = Math.max(0, Math.min(1, 1 - r.warnTimer / dur));
+                        ctx.globalAlpha = 0.22 + prog * 0.25;
+                        ctx.setLineDash([6, 5]);
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                        return;
+                    }
                     ctx.shadowColor = col;
                     ctx.shadowBlur = 12;
                     ctx.lineWidth = 4;
@@ -6169,12 +6291,23 @@
                     ctx.translate(b.x, b.y);
                     ctx.rotate(b.rot || 0);
                     const col = `hsl(${b.hue}, 100%, 58%)`;
+                    const isWarn = b.warnTimer > 0;
+                    if (isWarn) {
+                        const dur = b.warnDuration || 1.0;
+                        const prog = Math.max(0, Math.min(1, 1 - b.warnTimer / dur));
+                        ctx.globalAlpha = 0.22 + prog * 0.26;
+                        ctx.strokeStyle = col;
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([4, 3]);
+                    } else {
+                        ctx.shadowColor = col;
+                        ctx.shadowBlur = 10;
+                    }
                     ctx.fillStyle = col;
-                    ctx.shadowColor = col;
-                    ctx.shadowBlur = 10;
                     if (b.shape === 'diamond') {
                         ctx.rotate(Math.PI / 4);
                         ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
+                        if (isWarn) ctx.strokeRect(-b.r, -b.r, b.r * 2, b.r * 2);
                     } else if (b.shape === 'gear') {
                         ctx.beginPath();
                         for (let i = 0; i < 12; i++) {
@@ -6185,10 +6318,12 @@
                         }
                         ctx.closePath();
                         ctx.fill();
+                        if (isWarn) ctx.stroke();
                     } else {
                         ctx.beginPath();
                         ctx.arc(0, 0, b.r, 0, Math.PI * 2);
                         ctx.fill();
+                        if (isWarn) ctx.stroke();
                     }
                     ctx.restore();
                 });
