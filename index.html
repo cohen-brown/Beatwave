@@ -4804,6 +4804,7 @@
 
                 document.getElementById('btnPauseExit').addEventListener('click', () => {
                     this.closePartyChatBar();
+                    this.clearActiveHazards();
                     if (this.isPartyMode) {
                         this.partyNet.leaveRoom();
                         this.isPartyMode = false;
@@ -4826,6 +4827,7 @@
                 });
 
                 document.getElementById('btnClearMenu').addEventListener('click', () => {
+                    this.clearActiveHazards();
                     if (this.isPartyMode) {
                         this.partyNet.leaveRoom();
                         this.isPartyMode = false;
@@ -5532,11 +5534,16 @@
                 this.partyBubble.timer = 15.0;
                 this.localChatBubble = { text: '', expiry: 0 };
 
+                this.clearActiveHazards();
+                this.updateHpHud();
+            }
+
+            clearActiveHazards() {
                 this.bullets = [];
                 this.lasers = [];
                 this.rings = [];
                 this.particles = [];
-                this.updateHpHud();
+                this.lobbyCoins = [];
             }
 
             updateHpHud() {
@@ -5689,6 +5696,7 @@
                 this.state = 'STAGE_CLEAR';
                 this.synth.setMode('MENU');
                 this.closePartyChatBar();
+                this.clearActiveHazards();
                 const reward = Math.max(0, Math.round(Number(this.selectedTrack.reward || 50)));
                 this.profile.beatcoins += reward;
                 this.updateBeatcoinUI();
@@ -6181,154 +6189,152 @@
                     for (let gy = 0; gy <= h; gy += 80) {
                         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
                     }
-                }
 
-                // Lobby Flying Beatcoins
-                if (this.state === 'PARTY_LOBBY') {
-                    this.lobbyCoins.forEach(c => {
+                    // Lobby Flying Beatcoins
+                    if (this.state === 'PARTY_LOBBY') {
+                        this.lobbyCoins.forEach(c => {
+                            ctx.save();
+                            ctx.translate(c.x, c.y);
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.shadowColor = '#fbbf24';
+                            ctx.shadowBlur = 12;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, c.r + Math.sin(c.pulse) * 2, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = '#09090b';
+                            ctx.font = 'bold 10px Orbitron';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('B', 0, 0.5);
+                            ctx.restore();
+                        });
+                    }
+
+                    // Render Custom Level Objects during Gameplay
+                    if (this.selectedTrack?.isCustomLevel && Array.isArray(this.selectedTrack.objects)) {
+                        this.selectedTrack.objects.forEach(obj => {
+                            const layer = (this.selectedTrack.layers || []).find(l => l.id === obj.layerId);
+                            if (layer && !layer.visible) return;
+                            const st = this.editor.evaluateObjectAtTime(obj, this.levelTime);
+                            if (!st) return;
+                            this.editor.drawEditorObstacle(ctx, obj, st, (st.x / 100) * w, (st.y / 100) * h, w, false);
+                        });
+                    }
+
+                    // Render Lasers
+                    this.lasers.forEach(l => {
                         ctx.save();
-                        ctx.translate(c.x, c.y);
-                        ctx.fillStyle = '#fbbf24';
-                        ctx.shadowColor = '#fbbf24';
-                        ctx.shadowBlur = 12;
-                        ctx.beginPath();
-                        ctx.arc(0, 0, c.r + Math.sin(c.pulse) * 2, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.fillStyle = '#09090b';
-                        ctx.font = 'bold 10px Orbitron';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('B', 0, 0.5);
+                        const col = `hsl(${l.hue}, 100%, 58%)`;
+                        if (l.warnTimer > 0) {
+                            const dur = l.warnDuration || 1.0;
+                            const prog = Math.max(0, Math.min(1, 1 - l.warnTimer / dur));
+                            ctx.fillStyle = col;
+                            ctx.globalAlpha = 0.14 + prog * 0.18;
+                            if (l.horizontal) {
+                                ctx.fillRect(0, l.pos - 9, w, 18);
+                            } else {
+                                ctx.fillRect(l.pos - 9, 0, 18, h);
+                            }
+                            ctx.strokeStyle = col;
+                            ctx.globalAlpha = 0.45 + prog * 0.35;
+                            ctx.setLineDash([10, 8]);
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            if (l.horizontal) {
+                                ctx.moveTo(0, l.pos - 9); ctx.lineTo(w, l.pos - 9);
+                                ctx.moveTo(0, l.pos + 9); ctx.lineTo(w, l.pos + 9);
+                            } else {
+                                ctx.moveTo(l.pos - 9, 0); ctx.lineTo(l.pos - 9, h);
+                                ctx.moveTo(l.pos + 9, 0); ctx.lineTo(l.pos + 9, h);
+                            }
+                            ctx.stroke();
+                        } else {
+                            ctx.fillStyle = col;
+                            ctx.shadowColor = col;
+                            ctx.shadowBlur = 18;
+                            if (l.horizontal) {
+                                ctx.fillRect(0, l.pos - 9, w, 18);
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, l.pos - 3, w, 6);
+                            } else {
+                                ctx.fillRect(l.pos - 9, 0, 18, h);
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(l.pos - 3, 0, 6, h);
+                            }
+                        }
                         ctx.restore();
                     });
-                }
 
-                // Render Custom Level Objects during Gameplay
-                if (isInGame && this.selectedTrack?.isCustomLevel && Array.isArray(this.selectedTrack.objects)) {
-                    this.selectedTrack.objects.forEach(obj => {
-                        const layer = (this.selectedTrack.layers || []).find(l => l.id === obj.layerId);
-                        if (layer && !layer.visible) return;
-                        const st = this.editor.evaluateObjectAtTime(obj, this.levelTime);
-                        if (!st) return;
-                        this.editor.drawEditorObstacle(ctx, obj, st, (st.x / 100) * w, (st.y / 100) * h, w, false);
-                    });
-                }
-
-                // Render Lasers
-                this.lasers.forEach(l => {
-                    ctx.save();
-                    const col = `hsl(${l.hue}, 100%, 58%)`;
-                    if (l.warnTimer > 0) {
-                        const dur = l.warnDuration || 1.0;
-                        const prog = Math.max(0, Math.min(1, 1 - l.warnTimer / dur));
-                        ctx.fillStyle = col;
-                        ctx.globalAlpha = 0.14 + prog * 0.18;
-                        if (l.horizontal) {
-                            ctx.fillRect(0, l.pos - 9, w, 18);
-                        } else {
-                            ctx.fillRect(l.pos - 9, 0, 18, h);
-                        }
+                    // Render Rings
+                    this.rings.forEach(r => {
+                        ctx.save();
+                        const col = `hsl(${r.hue}, 100%, 58%)`;
                         ctx.strokeStyle = col;
-                        ctx.globalAlpha = 0.45 + prog * 0.35;
-                        ctx.setLineDash([10, 8]);
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        if (l.horizontal) {
-                            ctx.moveTo(0, l.pos - 9); ctx.lineTo(w, l.pos - 9);
-                            ctx.moveTo(0, l.pos + 9); ctx.lineTo(w, l.pos + 9);
-                        } else {
-                            ctx.moveTo(l.pos - 9, 0); ctx.lineTo(l.pos - 9, h);
-                            ctx.moveTo(l.pos + 9, 0); ctx.lineTo(l.pos + 9, h);
+                        if (r.warnTimer > 0) {
+                            const dur = r.warnDuration || 1.0;
+                            const prog = Math.max(0, Math.min(1, 1 - r.warnTimer / dur));
+                            ctx.globalAlpha = 0.22 + prog * 0.25;
+                            ctx.setLineDash([6, 5]);
+                            ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.restore();
+                            return;
                         }
-                        ctx.stroke();
-                    } else {
-                        ctx.fillStyle = col;
                         ctx.shadowColor = col;
-                        ctx.shadowBlur = 18;
-                        if (l.horizontal) {
-                            ctx.fillRect(0, l.pos - 9, w, 18);
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(0, l.pos - 3, w, 6);
-                        } else {
-                            ctx.fillRect(l.pos - 9, 0, 18, h);
-                            ctx.fillStyle = '#ffffff';
-                            ctx.fillRect(l.pos - 3, 0, 6, h);
-                        }
-                    }
-                    ctx.restore();
-                });
-
-                // Render Rings
-                this.rings.forEach(r => {
-                    ctx.save();
-                    const col = `hsl(${r.hue}, 100%, 58%)`;
-                    ctx.strokeStyle = col;
-                    if (r.warnTimer > 0) {
-                        const dur = r.warnDuration || 1.0;
-                        const prog = Math.max(0, Math.min(1, 1 - r.warnTimer / dur));
-                        ctx.globalAlpha = 0.22 + prog * 0.25;
-                        ctx.setLineDash([6, 5]);
-                        ctx.lineWidth = 2.5;
+                        ctx.shadowBlur = 12;
+                        ctx.lineWidth = 4;
+                        ctx.globalAlpha = Math.max(0, 1 - r.r / r.maxR);
                         ctx.beginPath();
                         ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
                         ctx.stroke();
                         ctx.restore();
-                        return;
-                    }
-                    ctx.shadowColor = col;
-                    ctx.shadowBlur = 12;
-                    ctx.lineWidth = 4;
-                    ctx.globalAlpha = Math.max(0, 1 - r.r / r.maxR);
-                    ctx.beginPath();
-                    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                });
+                    });
 
-                // Render Bullets
-                this.bullets.forEach(b => {
-                    ctx.save();
-                    ctx.translate(b.x, b.y);
-                    ctx.rotate(b.rot || 0);
-                    const col = `hsl(${b.hue}, 100%, 58%)`;
-                    const isWarn = b.warnTimer > 0;
-                    if (isWarn) {
-                        const dur = b.warnDuration || 1.0;
-                        const prog = Math.max(0, Math.min(1, 1 - b.warnTimer / dur));
-                        ctx.globalAlpha = 0.22 + prog * 0.26;
-                        ctx.strokeStyle = col;
-                        ctx.lineWidth = 2;
-                        ctx.setLineDash([4, 3]);
-                    } else {
-                        ctx.shadowColor = col;
-                        ctx.shadowBlur = 10;
-                    }
-                    ctx.fillStyle = col;
-                    if (b.shape === 'diamond') {
-                        ctx.rotate(Math.PI / 4);
-                        ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
-                        if (isWarn) ctx.strokeRect(-b.r, -b.r, b.r * 2, b.r * 2);
-                    } else if (b.shape === 'gear') {
-                        ctx.beginPath();
-                        for (let i = 0; i < 12; i++) {
-                            const rad = i % 2 === 0 ? b.r * 1.35 : b.r * 0.75;
-                            const a = (i / 12) * Math.PI * 2;
-                            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-                            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                    // Render Bullets
+                    this.bullets.forEach(b => {
+                        ctx.save();
+                        ctx.translate(b.x, b.y);
+                        ctx.rotate(b.rot || 0);
+                        const col = `hsl(${b.hue}, 100%, 58%)`;
+                        const isWarn = b.warnTimer > 0;
+                        if (isWarn) {
+                            const dur = b.warnDuration || 1.0;
+                            const prog = Math.max(0, Math.min(1, 1 - b.warnTimer / dur));
+                            ctx.globalAlpha = 0.22 + prog * 0.26;
+                            ctx.strokeStyle = col;
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([4, 3]);
+                        } else {
+                            ctx.shadowColor = col;
+                            ctx.shadowBlur = 10;
                         }
-                        ctx.closePath();
-                        ctx.fill();
-                        if (isWarn) ctx.stroke();
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-                        ctx.fill();
-                        if (isWarn) ctx.stroke();
-                    }
-                    ctx.restore();
-                });
+                        ctx.fillStyle = col;
+                        if (b.shape === 'diamond') {
+                            ctx.rotate(Math.PI / 4);
+                            ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
+                            if (isWarn) ctx.strokeRect(-b.r, -b.r, b.r * 2, b.r * 2);
+                        } else if (b.shape === 'gear') {
+                            ctx.beginPath();
+                            for (let i = 0; i < 12; i++) {
+                                const rad = i % 2 === 0 ? b.r * 1.35 : b.r * 0.75;
+                                const a = (i / 12) * Math.PI * 2;
+                                if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                            }
+                            ctx.closePath();
+                            ctx.fill();
+                            if (isWarn) ctx.stroke();
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+                            ctx.fill();
+                            if (isWarn) ctx.stroke();
+                        }
+                        ctx.restore();
+                    });
 
-                if (isInGame) {
                     const nowPerf = performance.now();
                     let nameTagAlpha = 0;
                     if (this.isPartyMode && this.state === 'PLAYING' && this.levelTime < 5.0) {
